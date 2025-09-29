@@ -25,7 +25,7 @@ class ReportController extends Controller
      public function incomeStatement(Request $request)
     {
         if ($request->ajax()) {
-            $data = EventMovement::with('categoryIncome', 'currency', 
+            $data = EventMovement::with('categoryIncome', 'currency',
                         'methodPayment', 'methodPayment.entity',
                          'methodPayment.categoryMethodPayment', 'club',
                          'accountReceivable')
@@ -33,6 +33,7 @@ class ReportController extends Controller
 
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
+                    $query->where('event_id', 2);
                     // Filtro por moneda desde el selector
                     if ($request->filled('currency_id')) {
                         $query->where('currency_id', $request->get('currency_id'));
@@ -41,6 +42,7 @@ class ReportController extends Controller
                     if ($request->filled('start_date')) {
                         $query->where('date', '>=', $request->get('start_date'));
                     }
+
                     if ($request->filled('end_date')) {
                         $query->where('date', '<=', $request->get('end_date'));
                     }
@@ -92,7 +94,7 @@ class ReportController extends Controller
     public function expenseStatement(Request $request)
     {
         if ($request->ajax()) {
-            $data = EventMovement::with('categoryEgress', 'currency',  
+            $data = EventMovement::with('categoryEgress', 'currency',
                         'methodPayment', 'methodPayment.entity',
                          'methodPayment.categoryMethodPayment', 'supplier', 'expense',
                          'expense.categoryExpense')
@@ -183,10 +185,10 @@ class ReportController extends Controller
             \Log::info('Accounts Receivable Report AJAX request', [
                 'filters' => $request->all()
             ]);
-            
+
             $data = AccountReceivable::with(['club', 'event', 'currency', 'payments'])
                 ->select('account_receivables.*');
-                
+
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     if ($request->has('search') && $request->search['value'] != '') {
@@ -240,7 +242,7 @@ class ReportController extends Controller
                     return $row->getPendingAmount();
                 })
                 ->make(true);
-                
+
             \Log::info('Accounts Receivable Report data sample', [
                 'total_records' => $data->count(),
                 'sample_data' => $data->take(2)->get()->map(function($item) {
@@ -259,7 +261,7 @@ class ReportController extends Controller
         $currencies = Currency::all();
         $events = Event::orderBy('name', 'asc')->get();
         $statuses = ['Pendiente', 'Parcial', 'Pagado', 'Vencido'];
-        
+
         return view('reports.accounts-receivable', compact('paymentMethods', 'currencies', 'events', 'statuses'));
     }
 
@@ -396,7 +398,7 @@ class ReportController extends Controller
         ));
 
         $filename = 'estado-resultados-evento-moneda-' . date('Y-m-d-H-i-s') . '.pdf';
-        
+
         return $pdf->download($filename);
     }
 
@@ -419,10 +421,10 @@ class ReportController extends Controller
         if ($request->ajax()) {
             $data = EventMovement::with([
                 'event',
-                'club', 
-                'currency', 
-                'methodPayment', 
-                'methodPayment.entity', 
+                'club',
+                'currency',
+                'methodPayment',
+                'methodPayment.entity',
                 'supplier',
                 'categoryIncome',
                 'categoryEgress',
@@ -530,16 +532,16 @@ class ReportController extends Controller
         $categoryEgress = CategoryEgress::all();
 
         return view('reports.general-statement', compact(
-            'events', 
-            'currencies', 
-            'categoryIncomes', 
+            'events',
+            'currencies',
+            'categoryIncomes',
             'categoryEgress'
         ));
     }
 
     public function totals(Request $request)
     {
-        
+
     }
 
     /**
@@ -612,8 +614,8 @@ class ReportController extends Controller
                 })
                 ->addColumn('account_info', function ($row) {
                     if ($row->methodPayment) {
-                        return $row->methodPayment->account_holder . ' - ' . 
-                               ($row->methodPayment->entity ? $row->methodPayment->entity->name : '') . ' - ' . 
+                        return $row->methodPayment->account_holder . ' - ' .
+                               ($row->methodPayment->entity ? $row->methodPayment->entity->name : '') . ' - ' .
                                $row->methodPayment->type_account;
                     }
                     return '-';
@@ -630,8 +632,8 @@ class ReportController extends Controller
         $categoryEgress = CategoryEgress::all();
 
         return view('reports.accounts-statement', compact(
-            'events', 
-            'currencies', 
+            'events',
+            'currencies',
             'methodPayments',
             'categoryIncomes',
             'categoryEgress'
@@ -798,8 +800,8 @@ class ReportController extends Controller
                 })
                 ->addColumn('account_info', function ($row) {
                     if ($row['methodPayment']) {
-                        return $row['methodPayment']->account_holder . ' - ' . 
-                               ($row['methodPayment']->entity ? $row['methodPayment']->entity->name : '') . ' - ' . 
+                        return $row['methodPayment']->account_holder . ' - ' .
+                               ($row['methodPayment']->entity ? $row['methodPayment']->entity->name : '') . ' - ' .
                                $row['methodPayment']->type_account;
                     }
                     return '-';
@@ -825,8 +827,8 @@ class ReportController extends Controller
         $categoryEgress = CategoryEgress::all();
 
         return view('reports.movements-statement', compact(
-            'events', 
-            'currencies', 
+            'events',
+            'currencies',
             'methodPayments',
             'categoryIncomes',
             'categoryEgress'

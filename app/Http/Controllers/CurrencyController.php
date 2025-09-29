@@ -80,8 +80,8 @@ class CurrencyController extends Controller
         try {
             $currency = Currency::find($currency);
 
-            if($currency->clubs->count() > 0){
-                return redirect()->route('currency.index')->with('error', 'No se puede eliminar la moneda porque tiene clubes asociados');
+            if($currency->methodPayments->count() > 0){
+                return redirect()->route('currency.index')->with('error', 'No se puede eliminar la moneda porque tiene métodos de pago asociados');
             }
             $currency->delete();
             return redirect()->route('currency.index')->with('success', 'Moneda eliminada correctamente');

@@ -80,7 +80,7 @@ class EventController extends Controller
     {
         if ($request->ajax()) {
             $data = EventMovementView::where('event_id', $event);
-
+            logger('data: '.json_encode($data));
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     // Filtro por moneda desde el selector
@@ -91,6 +91,7 @@ class EventController extends Controller
                     if ($request->filled('start_date')) {
                         $query->where('date', '>=', $request->get('start_date'));
                     }
+
                     if ($request->filled('end_date')) {
                         $query->where('date', '<=', $request->get('end_date'));
                     }
@@ -123,6 +124,7 @@ class EventController extends Controller
                     }
                 })
                 ->addColumn('actions', function ($data) {
+                    logger('dataFilter: '.json_encode($data));
                     return view('events.history_actions', ['data' => $data]);
                 })
                 ->make(true);
@@ -135,8 +137,10 @@ class EventController extends Controller
     public function history($event)
     {
         $event = Event::find($event);
+
         // Obtener clubs asignados al evento
         $clubs = $event->clubs()->orderBy('name', 'asc')->get();
+        logger($clubs);
         $suppliers = Supplier::orderBy('name', 'asc')->get();
         $expenses = Expense::with('categoryExpense')->get();
         $currencies = Currency::all();

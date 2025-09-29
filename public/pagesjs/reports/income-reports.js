@@ -254,6 +254,7 @@ class IncomeReportsManager {
         const data = this.datatable.rows({ search: 'applied' }).data();
         let currencyTotals = {};
 
+
         data.each(item => {
             const currencyName = item.currency?.name;
             if (currencyName) {
@@ -276,7 +277,7 @@ class IncomeReportsManager {
         const filtersHtml = `
             <div class="custom-filters d-flex align-items-end gap-2 ms-2 ">
                 <div class="form-floating form-floating-outline">
-                    
+
                     <input type="date" id="filter_start_date" class="form-control form-control-sm" style="width: 130px;">
                     <label for="filter_start_date" class="small" style="font-size:12px;">Desde:</label>
                 </div>

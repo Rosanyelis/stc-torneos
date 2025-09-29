@@ -29,4 +29,9 @@ class Currency extends Model
     {
         return $this->hasMany(AccountReceivable::class, 'currency_id', 'id');
     }
+
+    public function methodPayments(): HasMany
+    {
+        return $this->hasMany(MethodPayment::class, 'currency_id', 'id');
+    }
 }

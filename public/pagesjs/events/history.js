@@ -283,6 +283,7 @@ class HistoryManager {
 
     // Actualización de totales
     updateTotals() {
+        console.log('updatetotals');
         const data = this.datatable.data();
         let totals = {income: 0, expense: 0};
         let currencyTotals = {};
@@ -293,7 +294,7 @@ class HistoryManager {
             if (item.type === 'Egreso') totals.expense += parseFloat(item.amount);
 
             // Sumar por moneda
-            const currencyName = item.currency?.name;
+            const currencyName = item.currency_name;
             if (currencyName) {
                 if (!currencyTotals[currencyName]) {
                     currencyTotals[currencyName] = {income: 0, expense: 0};
@@ -389,6 +390,7 @@ class HistoryManager {
             $(CONFIG.selectors.forms.methodPaymentId).val('').trigger('change');
 
             if (currencyId) this.loadPaymentMethods(currencyId);
+
         });
     }
 
