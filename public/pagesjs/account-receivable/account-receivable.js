@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
             processing: true,
             ajax: {
                 url: "/cuenta-por-cobrar",
-                data: function(d) {
+                data: function (d) {
                     d.event_id = $(SELECTORS.eventFilter).val();
                     d.status = $(SELECTORS.statusFilter).val();
                 }
@@ -53,14 +53,14 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             lengthMenu: [10, 25, 50, 75, 100],
             columns: [
-                { data: 'club_name', name: 'club_name' },
-                { data: 'event_name', name: 'event_name' },
-                { data: 'currency_name', name: 'currency_name' },
-                { data: 'total_amount', name: 'total_amount' },
-                { data: 'paid_amount', name: 'paid_amount' },
-                { data: 'pending_amount', name: 'pending_amount' },
-                { data: 'status', render: formatStatus, name: 'status' },
-                { data: 'actions', orderable: false, searchable: false, name: 'actions' }
+                {data: 'club_name', name: 'club_name'},
+                {data: 'event_name', name: 'event_name'},
+                {data: 'currency_name', name: 'currency_name'},
+                {data: 'total_amount', name: 'total_amount'},
+                {data: 'paid_amount', name: 'paid_amount'},
+                {data: 'pending_amount', name: 'pending_amount'},
+                {data: 'status', render: formatStatus, name: 'status'},
+                {data: 'actions', orderable: false, searchable: false, name: 'actions'}
             ],
         });
     };
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
             icon: 'info',
             customClass: {
                 confirmButton: 'btn btn-primary waves-effect waves-light'
-                },
+            },
             buttonsStyling: false
         });
     };
@@ -97,20 +97,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         data.forEach(item => {
             const moneda = item.currency_name || 'Desconocida';
+
             if (!totales[moneda]) totales[moneda] = 0;
-            
+
             // Usar el valor raw para cálculos (sin formato)
             const pendingAmount = item.pending_amount_raw || 0;
-            
+
             totales[moneda] += pendingAmount;
         });
 
-        Object.entries(totales).forEach(([moneda, total]) => {
+        Object.entries(totales).forEach(([moneda, total, symbol]) => {
             // Elimina espacios y acentos para el id
             const id = 'totalPendiente' + moneda.normalize("NFD").replace(/[\u0300-\u036f\s]/g, '');
             const $el = document.getElementById(id);
             if ($el) {
-                $el.textContent = `$ ${numberFormat.format(total)}`;
+                $el.textContent = $el.textContent + `${numberFormat.format(total)}`;
             }
         });
     }
@@ -127,35 +128,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Filtros
-        $(SELECTORS.eventFilter).on('change', function() {
+        $(SELECTORS.eventFilter).on('change', function () {
             dataTable.ajax.reload();
         });
 
-        $(SELECTORS.statusFilter).on('change', function() {
+        $(SELECTORS.statusFilter).on('change', function () {
             dataTable.ajax.reload();
         });
     }
 
     // Manejar envío del formulario de pago
-    $(SELECTORS.formAction).on('submit', function(e) {
+    $(SELECTORS.formAction).on('submit', function (e) {
         e.preventDefault();
-        
+
         const formData = new FormData(this);
-        
+
         $.ajax({
             url: $(this).attr('action'),
             type: 'POST',
             data: formData,
             processData: false,
             contentType: false,
-            success: function(response) {
+            success: function (response) {
                 if (response.success) {
                     Swal.fire('Éxito', response.message, 'success');
                     $(SELECTORS.payOrderModal).modal('hide');
                     dataTable.ajax.reload();
                 }
             },
-            error: function(xhr) {
+            error: function (xhr) {
                 const response = xhr.responseJSON;
                 Swal.fire('Error', response.message || 'Error al procesar el pago', 'error');
             }
@@ -177,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
             confirmButtonText: 'Entendido',
             customClass: {
                 confirmButton: 'btn btn-primary waves-effect waves-light'
-                },
+            },
             buttonsStyling: false
         });
     };
@@ -195,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cancelButtonText: 'Cancelar',
             customClass: {
                 confirmButton: 'btn btn-primary waves-effect waves-light'
-                },
+            },
             buttonsStyling: false
         }).then((result) => {
             if (result.isConfirmed) {
@@ -209,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     customClass: {
                         confirmButton: 'btn btn-primary waves-effect waves-light'
-                        },
+                    },
                     buttonsStyling: false
                 });
 
@@ -222,47 +223,47 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Accept': 'application/json'
                     }
                 })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        Swal.fire({
-                            title: 'Eliminado',
-                            text: data.message,
-                            icon: 'success',
-                            customClass: {
-                                confirmButton: 'btn btn-primary waves-effect waves-light'
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                title: 'Eliminado',
+                                text: data.message,
+                                icon: 'success',
+                                customClass: {
+                                    confirmButton: 'btn btn-primary waves-effect waves-light'
                                 },
-                            buttonsStyling: false
-                        }).then(() => {
-                            // Recargar DataTable
-                            if (dataTable) {
-                                dataTable.ajax.reload();
-                            }
-                        });
-                    } else {
+                                buttonsStyling: false
+                            }).then(() => {
+                                // Recargar DataTable
+                                if (dataTable) {
+                                    dataTable.ajax.reload();
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.message,
+                                icon: 'error',
+                                customClass: {
+                                    confirmButton: 'btn btn-primary waves-effect waves-light'
+                                },
+                                buttonsStyling: false
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
                         Swal.fire({
                             title: 'Error',
-                            text: data.message,
+                            text: 'Ocurrió un error al eliminar la cuenta por cobrar',
                             icon: 'error',
                             customClass: {
                                 confirmButton: 'btn btn-primary waves-effect waves-light'
-                                },
+                            },
                             buttonsStyling: false
                         });
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'Ocurrió un error al eliminar la cuenta por cobrar',
-                        icon: 'error',
-                        customClass: {
-                            confirmButton: 'btn btn-primary waves-effect waves-light'
-                            },
-                        buttonsStyling: false
                     });
-                });
             }
         });
     };

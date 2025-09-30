@@ -23,7 +23,7 @@
                                 <p class="mb-1">Total Pendiente de {{ $currency->name }}</p>
                             </div>
                             <div>
-                                <h4 class="mb-1" id="totalPendiente{{ $currency->name }}">0</h4>
+                                <h4 class="mb-1" id="totalPendiente{{ $currency->name }}">{{$currency->symbol}} </h4>
                             </div>
                         </div>
                         <hr class="d-none d-sm-block d-lg-none me-6" />
