@@ -22,14 +22,14 @@ class ReportController extends Controller
     /**
      * Display a listing of the resource.
      */
-     public function incomeStatement(Request $request)
+    public function incomeStatement(Request $request)
     {
         if ($request->ajax()) {
             $data = EventMovement::with('categoryIncome', 'currency',
-                        'methodPayment', 'methodPayment.entity',
-                         'methodPayment.categoryMethodPayment', 'club',
-                         'accountReceivable')
-                            ->where('type', 'Ingreso');
+                'methodPayment', 'methodPayment.entity',
+                'methodPayment.categoryMethodPayment', 'club',
+                'accountReceivable')
+                ->where('type', 'Ingreso');
 
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
@@ -54,9 +54,9 @@ class ReportController extends Controller
                         $query->where(function ($subQuery) use ($searchValue) {
                             // Búsqueda en columnas directas de event_movements
                             $subQuery->where('date', 'like', "%{$searchValue}%")
-                                     ->orWhere('type', 'like', "%{$searchValue}%")
-                                     ->orWhere('amount', 'like', "%{$searchValue}%")
-                                     ->orWhere('description', 'like', "%{$searchValue}%");
+                                ->orWhere('type', 'like', "%{$searchValue}%")
+                                ->orWhere('amount', 'like', "%{$searchValue}%")
+                                ->orWhere('description', 'like', "%{$searchValue}%");
 
                             // Búsqueda en la relación 'currency'
                             $subQuery->orWhereHas('currency', function ($q) use ($searchValue) {
@@ -71,10 +71,10 @@ class ReportController extends Controller
                             // Búsqueda en la relación 'methodPayment' y su anidada 'entity'
                             $subQuery->orWhereHas('methodPayment', function ($q) use ($searchValue) {
                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                  ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                  ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                      $nested_q->where('name', 'like', "%{$searchValue}%");
-                                  });
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
                             });
                         });
                     }
@@ -95,10 +95,10 @@ class ReportController extends Controller
     {
         if ($request->ajax()) {
             $data = EventMovement::with('categoryEgress', 'currency',
-                        'methodPayment', 'methodPayment.entity',
-                         'methodPayment.categoryMethodPayment', 'supplier', 'expense',
-                         'expense.categoryExpense')
-                            ->where('type', 'Egreso');
+                'methodPayment', 'methodPayment.entity',
+                'methodPayment.categoryMethodPayment', 'supplier', 'expense',
+                'expense.categoryExpense')
+                ->where('type', 'Egreso');
 
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
@@ -121,9 +121,9 @@ class ReportController extends Controller
                         $query->where(function ($subQuery) use ($searchValue) {
                             // Búsqueda en columnas directas de event_movements
                             $subQuery->where('date', 'like', "%{$searchValue}%")
-                                     ->orWhere('type', 'like', "%{$searchValue}%")
-                                     ->orWhere('amount', 'like', "%{$searchValue}%")
-                                     ->orWhere('description', 'like', "%{$searchValue}%");
+                                ->orWhere('type', 'like', "%{$searchValue}%")
+                                ->orWhere('amount', 'like', "%{$searchValue}%")
+                                ->orWhere('description', 'like', "%{$searchValue}%");
 
                             // Búsqueda en la relación 'currency'
                             $subQuery->orWhereHas('currency', function ($q) use ($searchValue) {
@@ -138,10 +138,10 @@ class ReportController extends Controller
                             // Búsqueda en la relación 'methodPayment' y su anidada 'entity'
                             $subQuery->orWhereHas('methodPayment', function ($q) use ($searchValue) {
                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                  ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                  ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                      $nested_q->where('name', 'like', "%{$searchValue}%");
-                                  });
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
                             });
                         });
                     }
@@ -245,7 +245,7 @@ class ReportController extends Controller
 
             \Log::info('Accounts Receivable Report data sample', [
                 'total_records' => $data->count(),
-                'sample_data' => $data->take(2)->get()->map(function($item) {
+                'sample_data' => $data->take(2)->get()->map(function ($item) {
                     return [
                         'id' => $item->id,
                         'total_amount' => $item->total_amount,
@@ -281,13 +281,13 @@ class ReportController extends Controller
             ->leftJoin('category_incomes as ci', 'em.category_income_id', '=', 'ci.id')
             ->where('em.type', 'Ingreso')
             ->where('em.status', 'Activo')
-            ->when($request->filled('event_id'), function($query) use ($request) {
+            ->when($request->filled('event_id'), function ($query) use ($request) {
                 return $query->where('em.event_id', $request->get('event_id'));
             })
-            ->when($request->filled('start_date'), function($query) use ($request) {
+            ->when($request->filled('start_date'), function ($query) use ($request) {
                 return $query->where('em.date', '>=', $request->get('start_date'));
             })
-            ->when($request->filled('end_date'), function($query) use ($request) {
+            ->when($request->filled('end_date'), function ($query) use ($request) {
                 return $query->where('em.date', '<=', $request->get('end_date'));
             })
             ->select(
@@ -307,13 +307,13 @@ class ReportController extends Controller
             ->leftJoin('category_egresses as ce', 'em.category_egress_id', '=', 'ce.id')
             ->where('em.type', 'Egreso')
             ->where('em.status', 'Activo')
-            ->when($request->filled('event_id'), function($query) use ($request) {
+            ->when($request->filled('event_id'), function ($query) use ($request) {
                 return $query->where('em.event_id', $request->get('event_id'));
             })
-            ->when($request->filled('start_date'), function($query) use ($request) {
+            ->when($request->filled('start_date'), function ($query) use ($request) {
                 return $query->where('em.date', '>=', $request->get('start_date'));
             })
-            ->when($request->filled('end_date'), function($query) use ($request) {
+            ->when($request->filled('end_date'), function ($query) use ($request) {
                 return $query->where('em.date', '<=', $request->get('end_date'));
             })
             ->select(
@@ -347,13 +347,13 @@ class ReportController extends Controller
             ->leftJoin('category_incomes as ci', 'em.category_income_id', '=', 'ci.id')
             ->where('em.type', 'Ingreso')
             ->where('em.status', 'Activo')
-            ->when($request->filled('event_id'), function($query) use ($request) {
+            ->when($request->filled('event_id'), function ($query) use ($request) {
                 return $query->where('em.event_id', $request->get('event_id'));
             })
-            ->when($request->filled('start_date'), function($query) use ($request) {
+            ->when($request->filled('start_date'), function ($query) use ($request) {
                 return $query->where('em.date', '>=', $request->get('start_date'));
             })
-            ->when($request->filled('end_date'), function($query) use ($request) {
+            ->when($request->filled('end_date'), function ($query) use ($request) {
                 return $query->where('em.date', '<=', $request->get('end_date'));
             })
             ->select(
@@ -373,13 +373,13 @@ class ReportController extends Controller
             ->leftJoin('category_egresses as ce', 'em.category_egress_id', '=', 'ce.id')
             ->where('em.type', 'Egreso')
             ->where('em.status', 'Activo')
-            ->when($request->filled('event_id'), function($query) use ($request) {
+            ->when($request->filled('event_id'), function ($query) use ($request) {
                 return $query->where('em.event_id', $request->get('event_id'));
             })
-            ->when($request->filled('start_date'), function($query) use ($request) {
+            ->when($request->filled('start_date'), function ($query) use ($request) {
                 return $query->where('em.date', '>=', $request->get('start_date'));
             })
-            ->when($request->filled('end_date'), function($query) use ($request) {
+            ->when($request->filled('end_date'), function ($query) use ($request) {
                 return $query->where('em.date', '<=', $request->get('end_date'));
             })
             ->select(
@@ -431,7 +431,7 @@ class ReportController extends Controller
                 'accountReceivablePayment',
                 'accountPayablePayment'
             ])
-            ->where('status', '!=', 'Cancelado'); // Excluir movimientos cancelados
+                ->where('status', '!=', 'Cancelado'); // Excluir movimientos cancelados
 
             // Log para depuración (comentado para producción)
             // $sampleRecord = $data->first();
@@ -478,9 +478,9 @@ class ReportController extends Controller
                         $query->where(function ($subQuery) use ($searchValue) {
                             // Búsqueda en columnas directas de event_movements
                             $subQuery->where('date', 'like', "%{$searchValue}%")
-                                     ->orWhere('type', 'like', "%{$searchValue}%")
-                                     ->orWhere('amount', 'like', "%{$searchValue}%")
-                                     ->orWhere('description', 'like', "%{$searchValue}%");
+                                ->orWhere('type', 'like', "%{$searchValue}%")
+                                ->orWhere('amount', 'like', "%{$searchValue}%")
+                                ->orWhere('description', 'like', "%{$searchValue}%");
 
                             // Búsqueda en la relación 'event'
                             $subQuery->orWhereHas('event', function ($q) use ($searchValue) {
@@ -515,10 +515,10 @@ class ReportController extends Controller
                             // Búsqueda en la relación 'methodPayment' y su anidada 'entity'
                             $subQuery->orWhereHas('methodPayment', function ($q) use ($searchValue) {
                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                  ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                  ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                      $nested_q->where('name', 'like', "%{$searchValue}%");
-                                  });
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
                             });
                         });
                     }
@@ -559,51 +559,51 @@ class ReportController extends Controller
                 'supplier',
                 'methodPayment.entity'
             ])
-            ->where('status', '!=', 'Cancelado') // Excluir movimientos cancelados
-            ->whereNotNull('method_payment_id') // Solo movimientos con método de pago
-            ->when($request->filled('event_id'), function ($query) use ($request) {
-                $query->where('event_id', $request->get('event_id'));
-            })
-            ->when($request->filled('currency_id'), function ($query) use ($request) {
-                $query->where('currency_id', $request->get('currency_id'));
-            })
-            ->when($request->filled('method_payment_id'), function ($query) use ($request) {
-                $query->where('method_payment_id', $request->get('method_payment_id'));
-            })
-            ->when($request->filled('category_income_id'), function ($query) use ($request) {
-                $query->where('category_income_id', $request->get('category_income_id'));
-            })
-            ->when($request->filled('category_egress_id'), function ($query) use ($request) {
-                $query->where('category_egress_id', $request->get('category_egress_id'));
-            })
-            ->when($request->filled('start_date'), function ($query) use ($request) {
-                $query->where('date', '>=', $request->get('start_date'));
-            })
-            ->when($request->filled('end_date'), function ($query) use ($request) {
-                $query->where('date', '<=', $request->get('end_date'));
-            })
-            ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
-                $searchValue = $request->get('search')['value'];
-                $query->where(function ($subQuery) use ($searchValue) {
-                    $subQuery->where('date', 'like', "%{$searchValue}%")
-                             ->orWhere('type', 'like', "%{$searchValue}%")
-                             ->orWhere('amount', 'like', "%{$searchValue}%")
-                             ->orWhere('description', 'like', "%{$searchValue}%")
-                             ->orWhereHas('event', function ($q) use ($searchValue) {
-                                 $q->where('name', 'like', "%{$searchValue}%");
-                             })
-                             ->orWhereHas('currency', function ($q) use ($searchValue) {
-                                 $q->where('name', 'like', "%{$searchValue}%");
-                             })
-                             ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
-                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                   ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                   ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                       $nested_q->where('name', 'like', "%{$searchValue}%");
-                                   });
-                             });
+                ->where('status', '!=', 'Cancelado') // Excluir movimientos cancelados
+                ->whereNotNull('method_payment_id') // Solo movimientos con método de pago
+                ->when($request->filled('event_id'), function ($query) use ($request) {
+                    $query->where('event_id', $request->get('event_id'));
+                })
+                ->when($request->filled('currency_id'), function ($query) use ($request) {
+                    $query->where('currency_id', $request->get('currency_id'));
+                })
+                ->when($request->filled('method_payment_id'), function ($query) use ($request) {
+                    $query->where('method_payment_id', $request->get('method_payment_id'));
+                })
+                ->when($request->filled('category_income_id'), function ($query) use ($request) {
+                    $query->where('category_income_id', $request->get('category_income_id'));
+                })
+                ->when($request->filled('category_egress_id'), function ($query) use ($request) {
+                    $query->where('category_egress_id', $request->get('category_egress_id'));
+                })
+                ->when($request->filled('start_date'), function ($query) use ($request) {
+                    $query->where('date', '>=', $request->get('start_date'));
+                })
+                ->when($request->filled('end_date'), function ($query) use ($request) {
+                    $query->where('date', '<=', $request->get('end_date'));
+                })
+                ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
+                    $searchValue = $request->get('search')['value'];
+                    $query->where(function ($subQuery) use ($searchValue) {
+                        $subQuery->where('date', 'like', "%{$searchValue}%")
+                            ->orWhere('type', 'like', "%{$searchValue}%")
+                            ->orWhere('amount', 'like', "%{$searchValue}%")
+                            ->orWhere('description', 'like', "%{$searchValue}%")
+                            ->orWhereHas('event', function ($q) use ($searchValue) {
+                                $q->where('name', 'like', "%{$searchValue}%");
+                            })
+                            ->orWhereHas('currency', function ($q) use ($searchValue) {
+                                $q->where('name', 'like', "%{$searchValue}%");
+                            })
+                            ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
+                                $q->where('account_holder', 'like', "%{$searchValue}%")
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
+                            });
+                    });
                 });
-            });
 
             $dataTable = DataTables::of($data)
                 ->addColumn('formatted_date', function ($row) {
@@ -615,8 +615,8 @@ class ReportController extends Controller
                 ->addColumn('account_info', function ($row) {
                     if ($row->methodPayment) {
                         return $row->methodPayment->account_holder . ' - ' .
-                               ($row->methodPayment->entity ? $row->methodPayment->entity->name : '') . ' - ' .
-                               $row->methodPayment->type_account;
+                            ($row->methodPayment->entity ? $row->methodPayment->entity->name : '') . ' - ' .
+                            $row->methodPayment->type_account;
                     }
                     return '-';
                 })
@@ -656,70 +656,70 @@ class ReportController extends Controller
                 'supplier',
                 'methodPayment.entity'
             ])
-            ->where('status', '!=', 'Cancelado')
-            ->whereNotNull('method_payment_id')
-            ->when($request->filled('event_id'), function ($query) use ($request) {
-                $query->where('event_id', $request->get('event_id'));
-            })
-            ->when($request->filled('currency_id'), function ($query) use ($request) {
-                $query->where('currency_id', $request->get('currency_id'));
-            })
-            ->when($request->filled('method_payment_id'), function ($query) use ($request) {
-                $query->where('method_payment_id', $request->get('method_payment_id'));
-            })
-            ->when($request->filled('category_income_id'), function ($query) use ($request) {
-                $query->where('category_income_id', $request->get('category_income_id'));
-            })
-            ->when($request->filled('category_egress_id'), function ($query) use ($request) {
-                $query->where('category_egress_id', $request->get('category_egress_id'));
-            })
-            ->when($request->filled('start_date'), function ($query) use ($request) {
-                $query->where('date', '>=', $request->get('start_date'));
-            })
-            ->when($request->filled('end_date'), function ($query) use ($request) {
-                $query->where('date', '<=', $request->get('end_date'));
-            })
-            ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
-                $searchValue = $request->get('search')['value'];
-                $query->where(function ($subQuery) use ($searchValue) {
-                    $subQuery->where('date', 'like', "%{$searchValue}%")
-                             ->orWhere('type', 'like', "%{$searchValue}%")
-                             ->orWhere('amount', 'like', "%{$searchValue}%")
-                             ->orWhere('description', 'like', "%{$searchValue}%")
-                             ->orWhereHas('event', function ($q) use ($searchValue) {
-                                 $q->where('name', 'like', "%{$searchValue}%");
-                             })
-                             ->orWhereHas('currency', function ($q) use ($searchValue) {
-                                 $q->where('name', 'like', "%{$searchValue}%");
-                             })
-                             ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
-                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                   ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                   ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                       $nested_q->where('name', 'like', "%{$searchValue}%");
-                                   });
-                             });
+                ->where('status', '!=', 'Cancelado')
+                ->whereNotNull('method_payment_id')
+                ->when($request->filled('event_id'), function ($query) use ($request) {
+                    $query->where('event_id', $request->get('event_id'));
+                })
+                ->when($request->filled('currency_id'), function ($query) use ($request) {
+                    $query->where('currency_id', $request->get('currency_id'));
+                })
+                ->when($request->filled('method_payment_id'), function ($query) use ($request) {
+                    $query->where('method_payment_id', $request->get('method_payment_id'));
+                })
+                ->when($request->filled('category_income_id'), function ($query) use ($request) {
+                    $query->where('category_income_id', $request->get('category_income_id'));
+                })
+                ->when($request->filled('category_egress_id'), function ($query) use ($request) {
+                    $query->where('category_egress_id', $request->get('category_egress_id'));
+                })
+                ->when($request->filled('start_date'), function ($query) use ($request) {
+                    $query->where('date', '>=', $request->get('start_date'));
+                })
+                ->when($request->filled('end_date'), function ($query) use ($request) {
+                    $query->where('date', '<=', $request->get('end_date'));
+                })
+                ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
+                    $searchValue = $request->get('search')['value'];
+                    $query->where(function ($subQuery) use ($searchValue) {
+                        $subQuery->where('date', 'like', "%{$searchValue}%")
+                            ->orWhere('type', 'like', "%{$searchValue}%")
+                            ->orWhere('amount', 'like', "%{$searchValue}%")
+                            ->orWhere('description', 'like', "%{$searchValue}%")
+                            ->orWhereHas('event', function ($q) use ($searchValue) {
+                                $q->where('name', 'like', "%{$searchValue}%");
+                            })
+                            ->orWhereHas('currency', function ($q) use ($searchValue) {
+                                $q->where('name', 'like', "%{$searchValue}%");
+                            })
+                            ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
+                                $q->where('account_holder', 'like', "%{$searchValue}%")
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
+                            });
+                    });
+                })
+                ->get()
+                ->map(function ($movement) {
+                    return [
+                        'id' => 'event_' . $movement->id,
+                        'date' => $movement->date,
+                        'type' => $movement->type,
+                        'amount' => $movement->amount,
+                        'description' => $movement->description,
+                        'currency' => $movement->currency,
+                        'methodPayment' => $movement->methodPayment,
+                        'event' => $movement->event,
+                        'club' => $movement->club,
+                        'supplier' => $movement->supplier,
+                        'categoryIncome' => $movement->categoryIncome,
+                        'categoryEgress' => $movement->categoryEgress,
+                        'movement_type' => 'Evento',
+                        'movement_source' => $movement->event ? $movement->event->name : 'Sin evento'
+                    ];
                 });
-            })
-            ->get()
-            ->map(function ($movement) {
-                return [
-                    'id' => 'event_' . $movement->id,
-                    'date' => $movement->date,
-                    'type' => $movement->type,
-                    'amount' => $movement->amount,
-                    'description' => $movement->description,
-                    'currency' => $movement->currency,
-                    'methodPayment' => $movement->methodPayment,
-                    'event' => $movement->event,
-                    'club' => $movement->club,
-                    'supplier' => $movement->supplier,
-                    'categoryIncome' => $movement->categoryIncome,
-                    'categoryEgress' => $movement->categoryEgress,
-                    'movement_type' => 'Evento',
-                    'movement_source' => $movement->event ? $movement->event->name : 'Sin evento'
-                ];
-            });
 
             // Obtener movimientos de negocio
             $businessMovements = BussinesMovement::with([
@@ -728,63 +728,63 @@ class ReportController extends Controller
                 'categoryEgress',
                 'methodPayment.entity'
             ])
-            ->whereNotNull('method_payment_id')
-            ->when($request->filled('currency_id'), function ($query) use ($request) {
-                $query->where('currency_id', $request->get('currency_id'));
-            })
-            ->when($request->filled('method_payment_id'), function ($query) use ($request) {
-                $query->where('method_payment_id', $request->get('method_payment_id'));
-            })
-            ->when($request->filled('category_income_id'), function ($query) use ($request) {
-                $query->where('category_income_id', $request->get('category_income_id'));
-            })
-            ->when($request->filled('category_egress_id'), function ($query) use ($request) {
-                $query->where('category_egress_id', $request->get('category_egress_id'));
-            })
-            ->when($request->filled('start_date'), function ($query) use ($request) {
-                $query->where('date', '>=', $request->get('start_date'));
-            })
-            ->when($request->filled('end_date'), function ($query) use ($request) {
-                $query->where('date', '<=', $request->get('end_date'));
-            })
-            ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
-                $searchValue = $request->get('search')['value'];
-                $query->where(function ($subQuery) use ($searchValue) {
-                    $subQuery->where('date', 'like', "%{$searchValue}%")
-                             ->orWhere('type', 'like', "%{$searchValue}%")
-                             ->orWhere('amount', 'like', "%{$searchValue}%")
-                             ->orWhere('description', 'like', "%{$searchValue}%")
-                             ->orWhereHas('currency', function ($q) use ($searchValue) {
-                                 $q->where('name', 'like', "%{$searchValue}%");
-                             })
-                             ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
-                                 $q->where('account_holder', 'like', "%{$searchValue}%")
-                                   ->orWhere('type_account', 'like', "%{$searchValue}%")
-                                   ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
-                                       $nested_q->where('name', 'like', "%{$searchValue}%");
-                                   });
-                             });
+                ->whereNotNull('method_payment_id')
+                ->when($request->filled('currency_id'), function ($query) use ($request) {
+                    $query->where('currency_id', $request->get('currency_id'));
+                })
+                ->when($request->filled('method_payment_id'), function ($query) use ($request) {
+                    $query->where('method_payment_id', $request->get('method_payment_id'));
+                })
+                ->when($request->filled('category_income_id'), function ($query) use ($request) {
+                    $query->where('category_income_id', $request->get('category_income_id'));
+                })
+                ->when($request->filled('category_egress_id'), function ($query) use ($request) {
+                    $query->where('category_egress_id', $request->get('category_egress_id'));
+                })
+                ->when($request->filled('start_date'), function ($query) use ($request) {
+                    $query->where('date', '>=', $request->get('start_date'));
+                })
+                ->when($request->filled('end_date'), function ($query) use ($request) {
+                    $query->where('date', '<=', $request->get('end_date'));
+                })
+                ->when($request->has('search') && !empty($request->get('search')['value']), function ($query) use ($request) {
+                    $searchValue = $request->get('search')['value'];
+                    $query->where(function ($subQuery) use ($searchValue) {
+                        $subQuery->where('date', 'like', "%{$searchValue}%")
+                            ->orWhere('type', 'like', "%{$searchValue}%")
+                            ->orWhere('amount', 'like', "%{$searchValue}%")
+                            ->orWhere('description', 'like', "%{$searchValue}%")
+                            ->orWhereHas('currency', function ($q) use ($searchValue) {
+                                $q->where('name', 'like', "%{$searchValue}%");
+                            })
+                            ->orWhereHas('methodPayment', function ($q) use ($searchValue) {
+                                $q->where('account_holder', 'like', "%{$searchValue}%")
+                                    ->orWhere('type_account', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('entity', function ($nested_q) use ($searchValue) {
+                                        $nested_q->where('name', 'like', "%{$searchValue}%");
+                                    });
+                            });
+                    });
+                })
+                ->get()
+                ->map(function ($movement) {
+                    return [
+                        'id' => 'business_' . $movement->id,
+                        'date' => $movement->date,
+                        'type' => $movement->type,
+                        'amount' => $movement->amount,
+                        'description' => $movement->description,
+                        'currency' => $movement->currency,
+                        'methodPayment' => $movement->methodPayment,
+                        'event' => null,
+                        'club' => null,
+                        'supplier' => null,
+                        'categoryIncome' => $movement->categoryIncome,
+                        'categoryEgress' => $movement->categoryEgress,
+                        'movement_type' => 'Negocio',
+                        'movement_source' => 'Movimiento de Negocio'
+                    ];
                 });
-            })
-            ->get()
-            ->map(function ($movement) {
-                return [
-                    'id' => 'business_' . $movement->id,
-                    'date' => $movement->date,
-                    'type' => $movement->type,
-                    'amount' => $movement->amount,
-                    'description' => $movement->description,
-                    'currency' => $movement->currency,
-                    'methodPayment' => $movement->methodPayment,
-                    'event' => null,
-                    'club' => null,
-                    'supplier' => null,
-                    'categoryIncome' => $movement->categoryIncome,
-                    'categoryEgress' => $movement->categoryEgress,
-                    'movement_type' => 'Negocio',
-                    'movement_source' => 'Movimiento de Negocio'
-                ];
-            });
 
             // Combinar y ordenar todos los movimientos por fecha descendente
             $allMovements = $eventMovements->concat($businessMovements)
@@ -801,14 +801,12 @@ class ReportController extends Controller
                 ->addColumn('account_info', function ($row) {
                     if ($row['methodPayment']) {
                         return $row['methodPayment']->account_holder . ' - ' .
-                               ($row['methodPayment']->entity ? $row['methodPayment']->entity->name : '') . ' - ' .
-                               $row['methodPayment']->type_account;
+                            ($row['methodPayment']->entity ? $row['methodPayment']->entity->name : '') . ' - ' .
+                            $row['methodPayment']->type_account;
                     }
                     return '-';
                 })
-                ->addColumn('event_name', function ($row) {
-                    return $row['event'] ? $row['event']->name : '-';
-                })
+
                 ->addColumn('club_name', function ($row) {
                     return $row['club'] ? $row['club']->name : '-';
                 })
@@ -849,27 +847,28 @@ class ReportController extends Controller
             'supplier',
             'methodPayment.entity'
         ])
-        ->where('status', '!=', 'Cancelado')
-        ->whereNotNull('method_payment_id')
-        ->when($request->filled('event_id'), function ($query) use ($request) {
-            $query->where('event_id', $request->get('event_id'));
-        })
-        ->when($request->filled('category_income_id'), function ($query) use ($request) {
-            $query->where('category_income_id', $request->get('category_income_id'));
-        })
-        ->when($request->filled('category_egress_id'), function ($query) use ($request) {
-            $query->where('category_egress_id', $request->get('category_egress_id'));
-        })
-        ->when($request->filled('start_date'), function ($query) use ($request) {
-            $query->where('date', '>=', $request->get('start_date'));
-        })
-        ->when($request->filled('end_date'), function ($query) use ($request) {
-            $query->where('date', '<=', $request->get('end_date'));
-        })
-        ->orderBy('date', 'desc')
-        ->get();
+            ->where('status', '!=', 'Cancelado')
+            ->whereNotNull('method_payment_id')
+            ->when($request->filled('event_id'), function ($query) use ($request) {
+                $query->where('event_id', $request->get('event_id'));
+            })
+            ->when($request->filled('category_income_id'), function ($query) use ($request) {
+                $query->where('category_income_id', $request->get('category_income_id'));
+            })
+            ->when($request->filled('category_egress_id'), function ($query) use ($request) {
+                $query->where('category_egress_id', $request->get('category_egress_id'));
+            })
+            ->when($request->filled('start_date'), function ($query) use ($request) {
+                $query->where('date', '>=', $request->get('start_date'));
+            })
+            ->when($request->filled('end_date'), function ($query) use ($request) {
+                $query->where('date', '<=', $request->get('end_date'));
+            })
+            ->orderBy('date', 'desc')
+            ->get();
 
-        $pdf = \PDF::loadView('reports.movements-statement-pdf', compact('data'));
+        $pdf = \PDF::loadView('reports.movements-statement-pdf', compact('data'))
+            ->setPaper('a4', 'landscape');;
         return $pdf->download('estado-general-movimientos.pdf');
     }
 

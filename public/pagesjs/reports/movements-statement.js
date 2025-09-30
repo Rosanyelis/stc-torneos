@@ -148,7 +148,7 @@ class MovementsStatementManager {
         return [
             {
                 targets: 0,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     `<span class='text-nowrap'>${full.formatted_date || '-'}</span>`
             },
             {
@@ -160,7 +160,7 @@ class MovementsStatementManager {
             },
             {
                 targets: 2,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     `<span class='text-nowrap'>${full.movement_source || '-'}</span>`
             },
             {
@@ -172,32 +172,32 @@ class MovementsStatementManager {
             },
             {
                 targets: 4,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     `<span class='text-nowrap'>${full.currency?.name || '-'} ${full.currency?.symbol || ''}</span>`
             },
             {
                 targets: 5,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.event_name)
             },
             {
                 targets: 6,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.club_name)
             },
             {
                 targets: 7,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.supplier_name)
             },
             {
                 targets: 8,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderAmount(full, 'Ingreso')
             },
             {
                 targets: 9,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderAmount(full, 'Egreso')
             },
             {
@@ -230,7 +230,7 @@ class MovementsStatementManager {
             },
             {
                 targets: 12,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderDescription(full.description)
             }
         ];
@@ -322,6 +322,10 @@ class MovementsStatementManager {
                     },
                     customize: function (doc) {
                         // Personalizar el PDF
+                        doc.pageSize = 'A3';
+                        doc.pageOrientation = 'landscape'; // horizontal
+                        doc.pageMargins = [0, 0, 0, 0];
+
                         doc.content[1].table.widths = Array(doc.content[1].table.body[0].length + 1).join('*').split('');
                         doc.styles.tableHeader = {
                             fillColor: '#f8f9fa',
@@ -384,15 +388,15 @@ class MovementsStatementManager {
         if (!method?.account_holder) {
             return `<span class='text-nowrap '> - </span>`;
         }
-        
+
         // Texto para mostrar en la celda (con <br> para indentación visual)
         const displayText = `${method.account_holder} - ${method.entity?.name} - ${method.type_account}`;
-        
+
         // Texto para el tooltip (con saltos de línea reales, sin HTML)
         const tooltipText = `${method.account_holder} - ${method.entity?.name} - ${method.type_account}`;
-        
+
         return `<span class='text-nowrap text-center'>${displayText}</span>`;
-     
+
     }
 
     // Renderizado de descripción
@@ -545,10 +549,10 @@ class MovementsStatementManager {
     debugData() {
         const data = this.datatable.data().toArray();
         console.log('Total de registros de movimientos cargados:', data.length);
-        
+
         if (data.length > 0) {
             console.log('Primer registro de movimientos:', data[0]);
-            
+
             data.forEach((item, index) => {
                 if (index < 3) { // Mostrar los primeros 3 registros
                     const methodPayment = item.method_payment || item.methodPayment;
