@@ -324,7 +324,7 @@ class MovementsStatementManager {
                         // Personalizar el PDF
                         doc.pageSize = 'A3';
                         doc.pageOrientation = 'landscape'; // horizontal
-                        doc.pageMargins = [0, 0, 0, 0];
+                        doc.pageMargins = [10, 10, 10, 10];
 
                         doc.content[1].table.widths = Array(doc.content[1].table.body[0].length + 1).join('*').split('');
                         doc.styles.tableHeader = {
