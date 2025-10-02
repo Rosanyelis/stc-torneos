@@ -782,7 +782,7 @@ class ReportController extends Controller
                         'categoryIncome' => $movement->categoryIncome,
                         'categoryEgress' => $movement->categoryEgress,
                         'movement_type' => 'Negocio',
-                        'movement_source' => 'Movimiento de Negocio'
+                        'movement_source' => 'Cambio de Moneda'
                     ];
                 });
 
