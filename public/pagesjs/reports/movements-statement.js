@@ -330,11 +330,11 @@ class MovementsStatementManager {
                         doc.styles.tableHeader = {
                             fillColor: '#f8f9fa',
                             color: '#000',
-                            fontSize: 10,
+                            fontSize: 8,
                             bold: true
                         };
                         doc.defaultStyle = {
-                            fontSize: 9
+                            fontSize: 8
                         };
                     }
                 },
