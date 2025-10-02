@@ -33,7 +33,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
         $this->monedas = Currency::all();
         $this->categorias = DB::table('category_incomes')->select('id', 'name')->get();
         $this->categoriasEgreso = DB::table('category_egresses')->select('id', 'name')->get();
-        
+
         $this->prepareData();
     }
 
@@ -93,35 +93,35 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
     public function array(): array
     {
         $data = [];
-        
+
         // Título del reporte
         $data[] = ['ESTADO DE RESULTADOS POR EVENTO Y POR MONEDA'];
         $data[] = [];
-        
+
         // Información del filtro
         if ($this->request->filled('event_id')) {
             $event = $this->events->find($this->request->get('event_id'));
             $data[] = ['Evento:', $event ? $event->name . ' - ' . $event->year : 'N/A'];
         }
-        
+
         if ($this->request->filled('start_date') || $this->request->filled('end_date')) {
             $fechaInicio = $this->request->get('start_date') ? date('d/m/Y', strtotime($this->request->get('start_date'))) : 'N/A';
             $fechaFin = $this->request->get('end_date') ? date('d/m/Y', strtotime($this->request->get('end_date'))) : 'N/A';
             $data[] = ['Período:', $fechaInicio . ' - ' . $fechaFin];
         }
-        
+
         $data[] = [];
-        
+
         // Encabezados de monedas
         $headers = ['Concepto'];
         foreach ($this->monedas as $moneda) {
             $headers[] = strtoupper($moneda->name);
         }
         $data[] = $headers;
-        
+
         // Sección de INGRESOS
         $data[] = ['INGRESOS'];
-        
+
         foreach ($this->categorias as $categoria) {
             $row = [$categoria->name];
             foreach ($this->monedas as $moneda) {
@@ -132,7 +132,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
             }
             $data[] = $row;
         }
-        
+
         // Total Ingresos
         $totalIngresosRow = ['TOTAL INGRESOS'];
         foreach ($this->monedas as $moneda) {
@@ -140,12 +140,12 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
             $totalIngresosRow[] = number_format($total, 0, '.', ',');
         }
         $data[] = $totalIngresosRow;
-        
+
         $data[] = [];
-        
+
         // Sección de EGRESOS
         $data[] = ['EGRESOS'];
-        
+
         foreach ($this->categoriasEgreso as $categoria) {
             $row = [$categoria->name];
             foreach ($this->monedas as $moneda) {
@@ -156,7 +156,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
             }
             $data[] = $row;
         }
-        
+
         // Total Egresos
         $totalEgresosRow = ['TOTAL EGRESOS'];
         foreach ($this->monedas as $moneda) {
@@ -164,9 +164,9 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
             $totalEgresosRow[] = number_format($total, 0, '.', ',');
         }
         $data[] = $totalEgresosRow;
-        
+
         $data[] = [];
-        
+
         // RESULTADO
         $resultadoRow = ['RESULTADO'];
         foreach ($this->monedas as $moneda) {
@@ -176,7 +176,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
             $resultadoRow[] = number_format($resultado, 0, '.', ',');
         }
         $data[] = $resultadoRow;
-        
+
         return $data;
     }
 
@@ -188,17 +188,17 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
     public function styles(Worksheet $sheet)
     {
         $lastRow = $sheet->getHighestRow();
-        
+
         // Estilo para el título principal
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        
+
         // Estilo para los encabezados de sección
         $sheet->getStyle('A1:A' . $lastRow)->getFont()->setBold(true);
-        
+
         // Estilo para los totales
         $sheet->getStyle('A1:A' . $lastRow)->getFont()->setBold(true);
-        
+
         // Colorear las filas de totales
         foreach (range(1, $lastRow) as $row) {
             $cellValue = $sheet->getCell('A' . $row)->getValue();
@@ -209,7 +209,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
                 $sheet->getStyle('A' . $row . ':' . $sheet->getHighestColumn() . $row)->getFont()->setBold(true);
             }
         }
-        
+
         // Estilo para los encabezados de monedas
         $headerRow = 0;
         foreach (range(1, $lastRow) as $row) {
@@ -219,7 +219,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
                 break;
             }
         }
-        
+
         if ($headerRow > 0) {
             $sheet->getStyle('A' . $headerRow . ':' . $sheet->getHighestColumn() . $headerRow)->getFill()
                 ->setFillType(Fill::FILL_SOLID)
@@ -228,17 +228,19 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
                 ->setBold(true)
                 ->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFF'));
         }
+
+        $sheet->getColumnDimension('A')->setAutoSize(true);
     }
 
     public function columnWidths(): array
     {
         $widths = ['A' => 30];
         $columns = ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
-        
+
         foreach ($columns as $column) {
             $widths[$column] = 15;
         }
-        
+
         return $widths;
     }
 

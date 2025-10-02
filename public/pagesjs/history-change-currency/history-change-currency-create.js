@@ -19,7 +19,7 @@ const initForm = () => {
     });
 
     // Evento para cambiar moneda origen
-    $('#currency_id').on('change', function() {
+    $('#currency_id').on('change', function () {
         const currencyId = $(this).val();
         if (currencyId) {
             loadMethodPaymentsByCurrency(currencyId, 'method_payment_id');
@@ -29,7 +29,7 @@ const initForm = () => {
     });
 
     // Evento para cambiar moneda destino
-    $('#currency_receptor_id').on('change', function() {
+    $('#currency_receptor_id').on('change', function () {
         const currencyId = $(this).val();
         if (currencyId) {
             loadMethodPaymentsByCurrency(currencyId, 'method_payment_receptor_id');
@@ -39,7 +39,7 @@ const initForm = () => {
     });
 
     // Formatear campo de monto al escribir
-    $('#amount').on('input', function() {
+    $('#amount').on('input', function () {
         const value = $(this).val();
         const numericValue = value.replace(/[^\d,]/g, '');
         if (numericValue) {
@@ -52,20 +52,27 @@ const initForm = () => {
     });
 
     // Formatear campo de tasa de cambio al escribir
-    $('#exchange_rate').on('input', function() {
-        const value = $(this).val();
-        const numericValue = value.replace(/[^\d,]/g, '');
-        if (numericValue) {
-            const number = parseFloat(numericValue.replace('.', ','));
-            if (!isNaN(number)) {
-                $(this).val(formatNumber(number));
-            }
+    $('#exchange_rate').on('input', function () {
+        let value = $(this).val();
+
+        // Eliminar todo lo que no sea dígito o coma
+        value = value.replace(/[^\d,]/g, '');
+
+        // Regex: número entero o decimal con , y máximo 2 decimales
+        const regex = /^\d+(,\d{0,2})?$/;
+
+        // Si NO pasa la validación, recorto el último caracter
+        if (!regex.test(value)) {
+            value = value.slice(0, -1);
         }
+
+        $(this).val(value);
+
         calculateConvertedAmount();
     });
 
     // Evento para cambiar tipo de operación
-    $('#type_operation').on('change', function() {
+    $('#type_operation').on('change', function () {
         calculateConvertedAmount();
     });
 
@@ -95,7 +102,6 @@ const loadMethodPaymentsByCurrency = (currencyId, targetSelectId) => {
     fetch(`/cambio-de-monedas/currencies/${currencyId}/method-payments`)
         .then(response => response.json())
         .then(data => {
-            console.log(data);
             let options = '<option value="">Seleccione un método de pago</option>';
 
             if (data.length > 0) {
@@ -118,11 +124,13 @@ const loadMethodPaymentsByCurrency = (currencyId, targetSelectId) => {
  * Formatea números con comas para mejor visualización
  */
 const formatNumber = (number) => {
-    return new Intl.NumberFormat('es-ES', {
+    const n = new Intl.NumberFormat('es-ES', {
         minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
+        maximumFractionDigits: 4,
         useGrouping: true
     }).format(number);
+
+    return number;
 };
 
 /**
@@ -141,7 +149,7 @@ const calculateConvertedAmount = () => {
     const exchangeRate = cleanNumberFormat($('#exchange_rate').val());
     const typeOperation = $('#type_operation').val();
 
-    if (amount && exchangeRate && typeOperation) {
+    if (amount && !isNaN(exchangeRate) && typeOperation) {
         let converted;
 
         if (typeOperation === 'Multiplicacion') {
@@ -164,7 +172,7 @@ const calculateConvertedAmount = () => {
 /**
  * Validación del formulario antes de enviar
  */
-document.getElementById('formChangeCurrency').addEventListener('submit', function(e) {
+document.getElementById('formChangeCurrency').addEventListener('submit', function (e) {
     e.preventDefault();
 
     // Limpiar formato de números antes de enviar

@@ -26,7 +26,8 @@ const CONFIG = {
             methodPaymentId: '#method_payment_id',
             clubId: '#club_id',
             supplierId: '#supplier_id',
-            expenseId: '#expense_id'
+            expenseId: '#expense_id',
+            amount: '#amount',
         },
         divs: {
             typeIncome: '#type_income_div',
@@ -98,13 +99,13 @@ class HistoryManager {
     getDatatableDOM() {
         return '<"card-header d-flex border-top rounded-0 flex-wrap pb-md-0 pt-0"' +
             '<"d-flex align-items-center me-5"' +
-                '<"me-3"f>' +
-                '<"currency-filter me-3">' +
-                '<"date-filter">' +
+            '<"me-3"f>' +
+            '<"currency-filter me-3">' +
+            '<"date-filter">' +
             '>' +
             '<"ms-auto d-flex justify-content-end align-items-center gap-4"' +
-                '<"d-flex align-items-center"l>' +
-                '<"dt-action-buttons d-flex align-items-center"B>' +
+            '<"d-flex align-items-center"l>' +
+            '<"dt-action-buttons d-flex align-items-center"B>' +
             '>' +
             ">t" +
             '<"row mx-1"' +
@@ -283,7 +284,6 @@ class HistoryManager {
 
     // Actualización de totales
     updateTotals() {
-        console.log('updatetotals');
         const data = this.datatable.data();
         let totals = {income: 0, expense: 0};
         let currencyTotals = {};
@@ -348,6 +348,7 @@ class HistoryManager {
         this.setupClubChangeHandler();
         this.setupSupplierChangeHandler();
         this.setupExpenseChangeHandler();
+        this.setupAmountChangeHandler();
         this.setupAmountInputFormat();
         this.setupFormConfirmation();
 
@@ -472,6 +473,12 @@ class HistoryManager {
         });
     }
 
+    setupAmountChangeHandler() {
+        $(CONFIG.selectors.forms.amount).change(() => {
+            this.updateDescription();
+        });
+    }
+
     // Actualizar descripción automáticamente
     updateDescription() {
         const type = $(CONFIG.selectors.forms.type).val();
@@ -480,6 +487,7 @@ class HistoryManager {
         const clubId = $(CONFIG.selectors.forms.clubId).val();
         const supplierId = $(CONFIG.selectors.forms.supplierId).val();
         const expenseId = $(CONFIG.selectors.forms.expenseId).val();
+        const amount = $(CONFIG.selectors.forms.amount).val();
 
         let description = '';
 
@@ -492,7 +500,16 @@ class HistoryManager {
 
                 if (clubId) {
                     const clubText = $(CONFIG.selectors.forms.clubId).find('option:selected').text();
-                    description += ` - ${clubText}`;
+                    const textTemp = clubText.split('Pendiente');
+                    const pendingAmount = textTemp[1].split(' ');
+                    console.log('pendingAmount', pendingAmount[1])
+                    console.log('amount', amount)
+                    if (pendingAmount[1] && amount) {
+                        const total = parseFloat(pendingAmount[1]) - parseFloat(amount);
+                        console.log('total', total);
+                        // description += ` - ${clubText}`;
+                        description += ` - ${textTemp[0]} Pendiente: ${total} ${pendingAmount[2]}`;
+                    }
                 }
             } else if (type === 'Egreso' && typeExpense) {
                 const typeExpenseText = $(CONFIG.selectors.forms.typeExpense).find('option:selected').text();
@@ -534,7 +551,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.clubsByCategory(categoryIncomeId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: this.handleClubsResponse.bind(this),
             error: this.handleClubsError.bind(this)
         });
@@ -588,7 +605,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.suppliersByCategory(categoryEgressId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: this.handleSuppliersResponse.bind(this),
             error: this.handleSuppliersError.bind(this)
         });
@@ -601,7 +618,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.suppliersByCategory(categoryEgressId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: (suppliers) => {
                 if (suppliers?.length) {
                     suppliers.forEach(supplier => {
@@ -624,7 +641,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.suppliersByCategoryForEdit(categoryEgressId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: (suppliers) => {
                 if (suppliers?.length) {
                     suppliers.forEach(supplier => {
@@ -647,7 +664,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.clubsByCategory(categoryIncomeId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: (clubs) => {
                 if (clubs?.length) {
                     clubs.forEach(club => {
@@ -670,7 +687,7 @@ class HistoryManager {
         $.ajax({
             url: CONFIG.endpoints.clubsByCategoryForEdit(categoryIncomeId),
             type: 'GET',
-            data: { event_id: CONFIG.eventId },
+            data: {event_id: CONFIG.eventId},
             success: (clubs) => {
                 if (clubs?.length) {
                     clubs.forEach(club => {
@@ -1154,7 +1171,7 @@ class HistoryManager {
         const modal = $(CONFIG.selectors.modals.movement);
         const $form = modal.find('form');
 
-        $form.off('submit').on('submit', function(e) {
+        $form.off('submit').on('submit', function (e) {
             e.preventDefault();
 
             // Validar formulario antes de mostrar confirmación
@@ -1436,25 +1453,25 @@ class HistoryManager {
     }
 }
 
-    // Inicialización cuando el documento está listo
-    $(function() {
-        window.historyManager = new HistoryManager();
+// Inicialización cuando el documento está listo
+$(function () {
+    window.historyManager = new HistoryManager();
 
-        // Botón "Nuevo Movimiento"
-        $(document).on('click', '.btn-new-movement', function() {
-            // Solo si es el botón de "Nuevo Movimiento"
-            if ($(this).text().trim() === 'Nuevo Movimiento') {
-                window.historyManager.clearMovementModal();
-                // Asegurar que todos los selectores estén habilitados para crear nuevo movimiento
-                $(CONFIG.selectors.modals.movement).find('select').prop('disabled', false);
-                $(CONFIG.selectors.modals.movement).modal('show');
-            }
-        });
-
-        // Botón de cancelar movimiento
-        $(document).on('click', '.btn-cancel-movement', function(e) {
-            e.preventDefault();
-            const movementId = $(this).data('movement-id');
-            window.historyManager.cancelEventMovement(movementId);
-        });
+    // Botón "Nuevo Movimiento"
+    $(document).on('click', '.btn-new-movement', function () {
+        // Solo si es el botón de "Nuevo Movimiento"
+        if ($(this).text().trim() === 'Nuevo Movimiento') {
+            window.historyManager.clearMovementModal();
+            // Asegurar que todos los selectores estén habilitados para crear nuevo movimiento
+            $(CONFIG.selectors.modals.movement).find('select').prop('disabled', false);
+            $(CONFIG.selectors.modals.movement).modal('show');
+        }
     });
+
+    // Botón de cancelar movimiento
+    $(document).on('click', '.btn-cancel-movement', function (e) {
+        e.preventDefault();
+        const movementId = $(this).data('movement-id');
+        window.historyManager.cancelEventMovement(movementId);
+    });
+});

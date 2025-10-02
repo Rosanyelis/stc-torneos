@@ -35,9 +35,9 @@ class EventController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Event::withCount(['clubs', 'suppliers'])->orderBy('created_at', 'desc')->get();
-            logger(json_encode($data));
-            return DataTables::of($data)
+            $data = Event::withCount(['clubs', 'suppliers'])->orderBy('created_at', 'desc');
+
+            return DataTables::eloquent($data)
                 ->addColumn('clubs_count', function ($data) {
                     return $data->clubs_count ?? 0;
                 })

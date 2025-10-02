@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 const initEventsTable = () => {
     const dataTable = $('.datatables');
-    
+
     if (!dataTable.length) return;
 
     dataTable.DataTable({
@@ -42,11 +42,11 @@ const initEventsTable = () => {
             { data: 'year', name: 'year' },
             { data: 'clubs_count', name: 'clubs_count' },
             { data: 'suppliers_count', name: 'suppliers_count' },
-            { 
-                data: 'actions', 
-                name: 'actions', 
-                orderable: false, 
-                searchable: false 
+            {
+                data: 'actions',
+                name: 'actions',
+                orderable: false,
+                searchable: false
             }
         ],
         columnDefs: [
@@ -61,7 +61,7 @@ const initEventsTable = () => {
                             <div class="avatar avatar-sm me-4">
                                 <img src="storage/${row.url_images}" alt="${row.name}" class="rounded-circle">
                             </div>
-                        </div>  
+                        </div>
                         <div class="d-flex flex-column">
                             <a href="/eventos/${row.id}/history" class="text-heading text-truncate">
                                 <span class="fw-medium">${row.name}</span>
@@ -107,7 +107,8 @@ const initEventsTable = () => {
                     return row.suppliers_count;
                 }
             }
-        ]
+        ],
+        serverSide: true,
     });
 };
 
@@ -143,11 +144,11 @@ const openAssignClubsModal = (eventId) => {
     // Limpiar formulario
     document.getElementById('assignClubsForm').reset();
     document.getElementById('eventId').value = eventId;
-    
+
     // Cargar clubs disponibles
     loadAvailableClubs(eventId);
 
-    
+
     // Mostrar modal
     const modal = new bootstrap.Modal(document.getElementById('assignClubsModal'));
     modal.show();
@@ -163,7 +164,7 @@ const loadAvailableClubs = (eventId) => {
         .then(data => {
             const clubSelect = document.getElementById('clubSelect');
             clubSelect.innerHTML = '<option value="">Seleccione un club...</option>';
-            
+
             data.forEach(club => {
                 const option = document.createElement('option');
                 option.value = club.id;
@@ -193,11 +194,11 @@ const openAssignSuppliersModal = (eventId) => {
     // Limpiar formulario
     document.getElementById('assignSuppliersForm').reset();
     document.getElementById('supplierEventId').value = eventId;
-    
+
     // Cargar proveedores disponibles
     loadAvailableSuppliers(eventId);
 
-    
+
     // Mostrar modal
     const modal = new bootstrap.Modal(document.getElementById('assignSuppliersModal'));
     modal.show();
@@ -213,7 +214,7 @@ const loadAvailableSuppliers = (eventId) => {
         .then(data => {
             const supplierSelect = document.getElementById('supplierSelect');
             supplierSelect.innerHTML = '<option value="">Seleccione un proveedor...</option>';
-            
+
             data.forEach(supplier => {
                 const option = document.createElement('option');
                 option.value = supplier.id;
@@ -241,7 +242,7 @@ const loadAvailableSuppliers = (eventId) => {
 const assignSupplierToEvent = () => {
     const form = document.getElementById('assignSuppliersForm');
     const formData = new FormData(form);
-    
+
     // Validar formulario
     if (!formData.get('supplier_id')) {
         Swal.fire({
@@ -251,9 +252,9 @@ const assignSupplierToEvent = () => {
         });
         return;
     }
-    
+
     const eventId = formData.get('event_id');
-    
+
     // Mostrar loading
     Swal.fire({
         title: 'Asignando proveedor...',
@@ -266,7 +267,7 @@ const assignSupplierToEvent = () => {
             },
         buttonsStyling: false
     });
-    
+
     fetch(`/eventos/${eventId}/assign-supplier-modal`, {
         method: 'POST',
         headers: {
@@ -289,11 +290,11 @@ const assignSupplierToEvent = () => {
                     },
                 buttonsStyling: false
             });
-            
+
             // Cerrar modal
             const modal = bootstrap.Modal.getInstance(document.getElementById('assignSuppliersModal'));
             modal.hide();
-            
+
             // Recargar DataTable para actualizar el contador
             $('.datatables').DataTable().ajax.reload();
         } else {
@@ -330,7 +331,7 @@ const assignSupplierToEvent = () => {
 const assignClubToEvent = () => {
     const form = document.getElementById('assignClubsForm');
     const formData = new FormData(form);
-    
+
     // Validar formulario
     if (!formData.get('club_id')) {
         Swal.fire({
@@ -340,9 +341,9 @@ const assignClubToEvent = () => {
         });
         return;
     }
-    
+
     const eventId = formData.get('event_id');
-    
+
     // Mostrar loading
     Swal.fire({
         title: 'Asignando club...',
@@ -355,7 +356,7 @@ const assignClubToEvent = () => {
             },
         buttonsStyling: false
     });
-    
+
     fetch(`/eventos/${eventId}/assign-club-modal`, {
         method: 'POST',
         headers: {
@@ -378,11 +379,11 @@ const assignClubToEvent = () => {
                     },
                 buttonsStyling: false
             });
-            
+
             // Cerrar modal
             const modal = bootstrap.Modal.getInstance(document.getElementById('assignClubsModal'));
             modal.hide();
-            
+
             // Recargar DataTable para actualizar el contador
             $('.datatables').DataTable().ajax.reload();
         } else {
