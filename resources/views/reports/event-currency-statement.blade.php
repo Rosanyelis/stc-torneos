@@ -95,7 +95,7 @@
                             <th>{{ $categoria->name }}</th>
                             @foreach($monedas as $moneda)
                                 <td>
-                                    $
+                                    {{$moneda->symbol}}
                                     {{
                                         number_format(
                                             optional($totales->first(function($t) use ($categoria, $moneda) {
@@ -114,7 +114,8 @@
                         <th>Total Ingresos</th>
                         @foreach($monedas as $moneda)
                             <th>
-                                $ {{
+                                {{$moneda->symbol}}
+                                {{
                                     number_format(
                                         $totales->where('moneda', $moneda->name)->sum('total') ?? 0,
                                         0,
@@ -140,7 +141,7 @@
                             <td>{{ $categoria->name }}</td>
                             @foreach($monedas as $moneda)
                                 <td>
-                                    $
+                                    {{$moneda->symbol}}
                                     {{
                                         number_format(
                                             optional($totalesEgreso->first(function($t) use ($categoria, $moneda) {
@@ -159,14 +160,15 @@
                         <th>Total Egresos</th>
                         @foreach($monedas as $moneda)
                             <th>
-                                $ {{
-                                    number_format(
-                                        $totalesEgreso->where('moneda', $moneda->name)->sum('total') ?? 0,
-                                        0,
-                                        '.',
-                                        ','
-                                    )
-                                }}
+                                {{$moneda->symbol}}
+                                {{
+                                   number_format(
+                                       $totalesEgreso->where('moneda', $moneda->name)->sum('total') ?? 0,
+                                       0,
+                                       '.',
+                                       ','
+                                   )
+                               }}
                             </th>
                         @endforeach
                     </tr>
@@ -177,8 +179,8 @@
                         @foreach($monedas as $moneda)
                             @if(($totales->where('moneda', $moneda->name)->sum('total') - $totalesEgreso->where('moneda', $moneda->name)->sum('total'))>0)
                                 <th style="font-weight: bold;color: blue;">
-                                    $ {{
-                                    number_format(
+                                    {{$moneda->symbol}}
+                                    {{number_format(
                                         ($totales->where('moneda', $moneda->name)->sum('total') ?? 0) -
                                         ($totalesEgreso->where('moneda', $moneda->name)->sum('total') ?? 0),
                                         0,
@@ -191,7 +193,8 @@
 
                             @if(($totales->where('moneda', $moneda->name)->sum('total') - $totalesEgreso->where('moneda', $moneda->name)->sum('total'))==0)
                                 <th style="font-weight: bold;">
-                                    $ {{
+                                    {{$moneda->symbol}}
+                                    {{
                                     number_format(
                                         ($totales->where('moneda', $moneda->name)->sum('total') ?? 0) -
                                         ($totalesEgreso->where('moneda', $moneda->name)->sum('total') ?? 0),
@@ -205,7 +208,8 @@
 
                             @if(($totales->where('moneda', $moneda->name)->sum('total') - $totalesEgreso->where('moneda', $moneda->name)->sum('total'))<0)
                                 <th style="font-weight: bold;color: #DD0303;">
-                                    $ {{
+                                    {{$moneda->symbol}}
+                                    {{
                                     number_format(
                                         ($totales->where('moneda', $moneda->name)->sum('total') ?? 0) -
                                         ($totalesEgreso->where('moneda', $moneda->name)->sum('total') ?? 0),

@@ -43,6 +43,21 @@
         <div class="card-header header-elements border-bottom">
             <h5 class="card-title">Estado de Egresos</h5>
         </div>
+
+        <div class="row mt-3">
+            <div class="col-md-3">
+                <div class="form-floating form-floating-outline">
+                    <select class="form-select" id="event_filter">
+                        <option value="">Todos los eventos</option>
+                        @foreach($events as $event)
+                            <option value="{{ $event->id }}">{{ $event->name }}</option>
+                        @endforeach
+                    </select>
+                    <label for="event_filter">Evento</label>
+                </div>
+            </div>
+        </div>
+
         <div class="card-datatable table-responsive">
             <table class="datatables-history table">
                 <thead>
@@ -55,6 +70,7 @@
                         <th>Metodo de Pago</th>
                         <th>Entidad</th>
                         <th>Titular</th>
+                        <th>Evento</th>
                         <th></th>
                     </tr>
                 </thead>

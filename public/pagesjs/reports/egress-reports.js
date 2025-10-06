@@ -23,6 +23,7 @@ class EgressReportsManager {
             ajax: {
                 url: "/reportes/estado-egresos",
                 data: (d) => {
+                    d.event_id = $("#event_filter").val();
                     d.start_date = $("#filter_start_date").val();
                     d.end_date = $("#filter_end_date").val();
                 },
@@ -75,6 +76,7 @@ class EgressReportsManager {
                     data: "method_payment.account_holder",
                     name: "method_payment.account_holder",
                 },
+                {data: "event.name", name: "event"},
             ],
             columnDefs: [
                 // Cambiado de columnsDefs a columnDefs
@@ -285,7 +287,7 @@ class EgressReportsManager {
         });
 
         // Redibujar tabla al cambiar filtros
-        $(document).on("change", "#filter_start_date, #filter_end_date", () => {
+        $(document).on("change", "#filter_start_date, #filter_end_date, #event_filter", () => {
             this.datatable.ajax.reload();
         });
     }
@@ -306,6 +308,10 @@ class EgressReportsManager {
             }
         });
 
+        document.querySelectorAll('#monedas h4[id^="totalIngresos"]').forEach(el => {
+            el.textContent = '0';
+        });
+
         for (const currency in currencyTotals) {
             const el = document.getElementById(
                 `totalIngresos${currency.replace(/\s/g, "")}`
@@ -322,7 +328,7 @@ class EgressReportsManager {
         const filtersHtml = `
             <div class="custom-filters d-flex align-items-end gap-2 ms-2 ">
                 <div class="form-floating form-floating-outline">
-                    
+
                     <input type="date" id="filter_start_date" class="form-control form-control-sm" style="width: 130px;">
                     <label for="filter_start_date" class="small" style="font-size:12px;">Desde:</label>
                 </div>

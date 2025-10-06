@@ -25,7 +25,9 @@ class ReportController extends Controller
     public function incomeStatement(Request $request)
     {
         if ($request->ajax()) {
-            $data = EventMovement::with('categoryIncome', 'currency',
+            $data = EventMovement::with(
+                'event',
+                'categoryIncome', 'currency',
                 'methodPayment', 'methodPayment.entity',
                 'methodPayment.categoryMethodPayment', 'club',
                 'accountReceivable')
@@ -33,7 +35,10 @@ class ReportController extends Controller
 
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
-                    $query->where('event_id', 2);
+
+                    if ($request->filled('event_id')) {
+                        $query->where('event_id', $request->get('event_id'));
+                    }
                     // Filtro por moneda desde el selector
                     if ($request->filled('currency_id')) {
                         $query->where('currency_id', $request->get('currency_id'));
@@ -85,7 +90,9 @@ class ReportController extends Controller
         $paymentMethods = MethodPayment::all();
         // obtener los totales pendientes por moneda y las que no tengan datos declararlas en cero
         $currencies = Currency::all();
-        return view('reports.income-report', compact('paymentMethods', 'currencies'));
+        $events = Event::all();
+
+        return view('reports.income-report', compact('paymentMethods', 'currencies', 'events'));
     }
 
     /**
@@ -94,7 +101,9 @@ class ReportController extends Controller
     public function expenseStatement(Request $request)
     {
         if ($request->ajax()) {
-            $data = EventMovement::with('categoryEgress', 'currency',
+            $data = EventMovement::with(
+                'event',
+                'categoryEgress', 'currency',
                 'methodPayment', 'methodPayment.entity',
                 'methodPayment.categoryMethodPayment', 'supplier', 'expense',
                 'expense.categoryExpense')
@@ -103,6 +112,11 @@ class ReportController extends Controller
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     // Filtro por moneda desde el selector
+
+                    if ($request->filled('event_id')) {
+                        $query->where('event_id', $request->get('event_id'));
+                    }
+
                     if ($request->filled('currency_id')) {
                         $query->where('currency_id', $request->get('currency_id'));
                     }
@@ -152,7 +166,9 @@ class ReportController extends Controller
         $paymentMethods = MethodPayment::all();
         // obtener los totales pendientes por moneda y las que no tengan datos declararlas en cero
         $currencies = Currency::all();
-        return view('reports.expense-report', compact('paymentMethods', 'currencies'));
+        $events = Event::all();
+
+        return view('reports.expense-report', compact('paymentMethods', 'currencies','events'));
     }
 
     public function listEvent()
@@ -806,7 +822,6 @@ class ReportController extends Controller
                     }
                     return '-';
                 })
-
                 ->addColumn('club_name', function ($row) {
                     return $row['club'] ? $row['club']->name : '-';
                 })
