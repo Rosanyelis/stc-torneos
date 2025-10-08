@@ -404,8 +404,8 @@ class MovementsStatementManager {
                 e.preventDefault();
                 const eventValue = (eventFilterEl?.value ?? '').toString();
                 const baseUrl = "{{ route('report.movementsStatementExcel') }}";
-                const finalUrl = `${baseUrl}?event_filter=${encodeURIComponent(eventValue)}`;
-                window.location.href = finalUrl;
+                const finalUrl = `${baseUrl}?event_id=${encodeURIComponent(eventValue)}&category_income_id=${encodeURIComponent(categoryIncomeValue)}&category_egress_id=${encodeURIComponent(categoryEgressValue)}&start_date=${encodeURIComponent(startDateValue)}&end_date=${encodeURIComponent(endDateValue)}`;
+                window.open(finalUrl, '_blank');
             });
         };
 
