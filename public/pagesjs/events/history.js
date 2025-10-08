@@ -522,6 +522,8 @@ class HistoryManager {
                 } else if (typeExpense == 2 && supplierId) { // Proveedores
                     const supplierText = $(CONFIG.selectors.forms.supplierId).find('option:selected').text();
                     description += ` - ${supplierText}`;
+                    description = description.split('Pendiente');
+                    description = (description[0].split('('))[0];
                 }
             }
         }
