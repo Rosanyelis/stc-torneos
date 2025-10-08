@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const id = 'totalPendiente' + moneda.normalize("NFD").replace(/[\u0300-\u036f\s]/g, '');
             const $el = document.getElementById(id);
             if ($el) {
+                $el.textContent = '';
                 $el.textContent = $el.textContent + `${numberFormat.format(total)}`;
             }
         });
