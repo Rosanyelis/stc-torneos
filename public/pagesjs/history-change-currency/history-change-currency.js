@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             lengthMenu: [10, 25, 50, 75, 100],
             columns: [
-                { data: 'date', render: formatDate },
+                { data: 'date' },
                 { data: 'origin_currency' },
                 { data: 'origin_method' },
                 { data: 'formatted_amount' },
