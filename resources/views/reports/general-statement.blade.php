@@ -46,8 +46,7 @@
             <h5 class="card-title">Estado General de Movimientos</h5>
             <div class="card-header-elements ms-auto">
                 <div class="btn-group" role="group">
-                    <a href="#"
-                       id="exportPdfBtn"
+                    <a href="{{ route('report.movementsStatementPdf', request()->query()) }}"
                        class="btn btn-outline-danger btn-sm" target="_blank">
                         <i class="fas fa-file-pdf me-1"></i> Exportar PDF
                     </a>
