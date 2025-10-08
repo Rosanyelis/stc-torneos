@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Funciones utilitarias
     const formatCurrency = data => `$ ${numberFormat.format(data)}`;
-    const formatDate = data => moment(data).format('DD/MM/YYYY');
+    // const formatDate = data => moment(data).format('DD/MM/YYYY');
+    const formatDate = data => moment(data, "YYYY-MM-DD").local().format('DD/MM/YYYY');
 
     // Configuración DataTable
     const initDataTable = () => {
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             lengthMenu: [10, 25, 50, 75, 100],
             columns: [
-                { data: 'date' },
+                { data: 'date', render: formatDate },
                 { data: 'origin_currency' },
                 { data: 'origin_method' },
                 { data: 'formatted_amount' },
