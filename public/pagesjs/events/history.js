@@ -502,15 +502,14 @@ class HistoryManager {
                     const clubText = $(CONFIG.selectors.forms.clubId).find('option:selected').text();
                     const textTemp = clubText.split('Pendiente');
                     const pendingAmount = textTemp[1].split(' ');
-                    console.log('pendingAmount', pendingAmount[1])
-                    console.log('amount', amount)
+
                     if (pendingAmount[1] && amount) {
-                        console.log(parseFloat(pendingAmount[1]));
-                        console.log(parseFloat(amount));
-                        const total = parseFloat(pendingAmount[1].replace(/,/g, '')) - parseFloat(amount.replace(/,/g, ''));
-                        console.log('total', total);
+
+                        // const total = parseFloat(pendingAmount[1].replace(/,/g, '')) - parseFloat(amount.replace(/,/g, ''));
+
                         // description += ` - ${clubText}`;
-                        description += ` - ${textTemp[0]} Pendiente: ${total} ${pendingAmount[2]}`;
+                        // description += ` - ${textTemp[0]} Pendiente: ${total} ${pendingAmount[2]}`;
+                        description += ` - ${(textTemp[0].split('('))[0]}`;
                     }
                 }
             } else if (type === 'Egreso' && typeExpense) {
