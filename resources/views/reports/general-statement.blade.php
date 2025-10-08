@@ -46,7 +46,8 @@
             <h5 class="card-title">Estado General de Movimientos</h5>
             <div class="card-header-elements ms-auto">
                 <div class="btn-group" role="group">
-                    <a href="{{ route('report.movementsStatementPdf', request()->query()) }}"
+                    <a href="#"
+                       id="exportPdfBtn"
                        class="btn btn-outline-danger btn-sm" target="_blank">
                         <i class="fas fa-file-pdf me-1"></i> Exportar PDF
                     </a>
@@ -57,7 +58,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Filtros -->
         <div class="card-body border-bottom">
             <div class="row g-3">
@@ -94,7 +95,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="card-datatable table-responsive">
             <table class="datatables-movements-statement table">
                 <thead>
@@ -102,7 +103,7 @@
                          <th>Fecha</th>
                          <th>Evento</th>
                          <th>Movimiento</th>
-                         <th>Ingreso</th>                        
+                         <th>Ingreso</th>
                          <th>Egreso</th>
                          <th>Moneda</th>
                          <th>Tipo Ingreso</th>

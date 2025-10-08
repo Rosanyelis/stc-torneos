@@ -853,6 +853,7 @@ class ReportController extends Controller
      */
     public function movementsStatementPdf(Request $request)
     {
+        dd($request->all());
         $data = EventMovement::with([
             'event',
             'currency',

@@ -48,7 +48,7 @@ class HistoryChangeCurrencyController extends Controller
                 ->rawColumns(['actions'])
                 ->make(true);
         }
-        
+
         return view('history-change-currency.index');
     }
 
@@ -59,7 +59,7 @@ class HistoryChangeCurrencyController extends Controller
     {
         $currencies = Currency::all();
         $methodPayments = MethodPayment::all();
-        
+
         return view('history-change-currency.create', compact('currencies', 'methodPayments'));
     }
 
@@ -81,12 +81,15 @@ class HistoryChangeCurrencyController extends Controller
         ]);
 
         DB::beginTransaction();
-        
+
         try {
             // Limpiar formato de números antes de guardar
-            $amount = str_replace(['.', ','], ['', '.'], $request->amount);
-            $exchangeRate = str_replace(['.', ','], ['', '.'], $request->exchange_rate);
-            
+//            $amount = str_replace(['.', ','], ['', '.'], $request->amount);
+//            $exchangeRate = str_replace(['.', ','], ['', '.'], $request->exchange_rate);
+
+            $amount = $request->amount;
+            $exchangeRate = $request->exchange_rate;
+
             // Calcular monto convertido según el tipo de operación
             $amountConverted = 0;
             if ($request->type_operation === 'Multiplicacion') {
@@ -94,16 +97,16 @@ class HistoryChangeCurrencyController extends Controller
             } elseif ($request->type_operation === 'Division') {
                 $amountConverted = (float) $amount / (float) $exchangeRate;
             }
-            
+
             // Obtener métodos de pago
             $originMethod = MethodPayment::with('entity')->findOrFail($request->method_payment_id);
             $destinationMethod = MethodPayment::with('entity')->findOrFail($request->method_payment_receptor_id);
-            
+
             // Verificar saldo suficiente en el método de pago origen
             if ($originMethod->current_balance < (float) $amount) {
                 throw new \Exception('El método de pago origen no tiene saldo suficiente');
             }
-            
+
             // Crear el registro de cambio de moneda
             $historyChangeCurrency = HistoryChangeCurrency::create([
                 'currency_id' => $request->currency_id,
@@ -136,8 +139,8 @@ class HistoryChangeCurrencyController extends Controller
                 'user_id' => auth()->id(), // Usuario que realiza la operación
                 'amount' => (float) $amount,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda - Salida: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda origen: ' . $originMethod->currency->name . 
+                'description' => 'Cambio de moneda - Salida: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda origen: ' . $originMethod->currency->name .
                                 ' | Método: ' . $originMethod->account_holder,
                 'type' => 'Egreso',
             ]);
@@ -150,9 +153,9 @@ class HistoryChangeCurrencyController extends Controller
                 'user_id' => auth()->id(), // Usuario que realiza la operación
                 'amount' => $amountConverted,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda - Entrada: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda destino: ' . $destinationMethod->currency->name . 
-                                ' | Método: ' . $destinationMethod->account_holder . 
+                'description' => 'Cambio de moneda - Entrada: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda destino: ' . $destinationMethod->currency->name .
+                                ' | Método: ' . $destinationMethod->account_holder .
                                 ' | Tasa: ' . number_format($exchangeRate, 2),
                 'type' => 'Ingreso',
             ]);
@@ -177,7 +180,7 @@ class HistoryChangeCurrencyController extends Controller
         $historyChangeCurrency = HistoryChangeCurrency::findOrFail($id);
         $currencies = Currency::all();
         $methodPayments = MethodPayment::all();
-        
+
         return view('history-change-currency.edit', compact('historyChangeCurrency', 'currencies', 'methodPayments'));
     }
 
@@ -187,7 +190,7 @@ class HistoryChangeCurrencyController extends Controller
     public function update(Request $request, $id)
     {
         $historyChangeCurrency = HistoryChangeCurrency::findOrFail($id);
-        
+
         $request->validate([
             'currency_id' => 'required|exists:currencies,id',
             'method_payment_id' => 'required|exists:method_payments,id',
@@ -201,12 +204,15 @@ class HistoryChangeCurrencyController extends Controller
         ]);
 
         DB::beginTransaction();
-        
+
         try {
             // Limpiar formato de números antes de guardar
-            $amount = str_replace(['.', ','], ['', '.'], $request->amount);
-            $exchangeRate = str_replace(['.', ','], ['', '.'], $request->exchange_rate);
-            
+//            $amount = str_replace(['.', ','], ['', '.'], $request->amount);
+//            $exchangeRate = str_replace(['.', ','], ['', '.'], $request->exchange_rate);
+
+            $amount = $request->amount;
+            $exchangeRate = $request->exchange_rate;
+
             // Calcular monto convertido según el tipo de operación
             $amountConverted = 0;
             if ($request->type_operation === 'Multiplicacion') {
@@ -214,21 +220,21 @@ class HistoryChangeCurrencyController extends Controller
             } elseif ($request->type_operation === 'Division') {
                 $amountConverted = (float) $amount / (float) $exchangeRate;
             }
-            
+
             // Obtener métodos de pago
             $originMethod = MethodPayment::with('entity')->findOrFail($request->method_payment_id);
             $destinationMethod = MethodPayment::with('entity')->findOrFail($request->method_payment_receptor_id);
-            
+
             // Revertir cambios anteriores
             $oldOriginMethod = MethodPayment::with('entity')->find($historyChangeCurrency->method_payment_id);
             $oldDestinationMethod = MethodPayment::with('entity')->find($historyChangeCurrency->method_payment_receptor_id);
-            
+
             if ($oldOriginMethod) {
                 $oldOriginMethod->update([
                     'current_balance' => $oldOriginMethod->current_balance + $historyChangeCurrency->amount
                 ]);
             }
-            
+
             if ($oldDestinationMethod) {
                 $oldDestinationMethod->update([
                     'current_balance' => $oldDestinationMethod->current_balance - $historyChangeCurrency->amount_converted
@@ -237,12 +243,12 @@ class HistoryChangeCurrencyController extends Controller
 
             // Buscar y actualizar movimientos existentes en BussinesMovement
             $this->updateExistingBussinesMovements($historyChangeCurrency, $request, $amount, $amountConverted, $originMethod, $destinationMethod);
-            
+
             // Verificar saldo suficiente en el método de pago origen
             if ($originMethod->current_balance < (float) $amount) {
                 throw new \Exception('El método de pago origen no tiene saldo suficiente');
             }
-            
+
             // Actualizar el registro
             $historyChangeCurrency->update([
                 'currency_id' => $request->currency_id,
@@ -286,18 +292,18 @@ class HistoryChangeCurrencyController extends Controller
         $historyChangeCurrency = HistoryChangeCurrency::findOrFail($id);
 
         DB::beginTransaction();
-        
+
         try {
             // Revertir cambios en los métodos de pago
             $originMethod = MethodPayment::with('entity')->find($historyChangeCurrency->method_payment_id);
             $destinationMethod = MethodPayment::with('entity')->find($historyChangeCurrency->method_payment_receptor_id);
-            
+
             if ($originMethod) {
                 $originMethod->update([
                     'current_balance' => $originMethod->current_balance + $historyChangeCurrency->amount
                 ]);
             }
-            
+
             if ($destinationMethod) {
                 $destinationMethod->update([
                     'current_balance' => $destinationMethod->current_balance - $historyChangeCurrency->amount_converted
@@ -313,8 +319,8 @@ class HistoryChangeCurrencyController extends Controller
                     'user_id' => auth()->id(), // Usuario que realiza la operación
                     'amount' => $historyChangeCurrency->amount,
                     'date' => now(),
-                    'description' => 'Reversión de cambio de moneda - Devolución: ' . ($historyChangeCurrency->description ?: 'Sin descripción') . 
-                                    ' | Moneda: ' . $historyChangeCurrency->currency->name . 
+                    'description' => 'Reversión de cambio de moneda - Devolución: ' . ($historyChangeCurrency->description ?: 'Sin descripción') .
+                                    ' | Moneda: ' . $historyChangeCurrency->currency->name .
                                     ' | Método: ' . $originMethod->account_holder,
                     'type' => 'Ingreso',
                 ]);
@@ -328,13 +334,13 @@ class HistoryChangeCurrencyController extends Controller
                     'user_id' => auth()->id(), // Usuario que realiza la operación
                     'amount' => $historyChangeCurrency->amount_converted,
                     'date' => now(),
-                    'description' => 'Reversión de cambio de moneda - Devolución: ' . ($historyChangeCurrency->description ?: 'Sin descripción') . 
-                                    ' | Moneda: ' . $historyChangeCurrency->currencyReceptor->name . 
+                    'description' => 'Reversión de cambio de moneda - Devolución: ' . ($historyChangeCurrency->description ?: 'Sin descripción') .
+                                    ' | Moneda: ' . $historyChangeCurrency->currencyReceptor->name .
                                     ' | Método: ' . $destinationMethod->account_holder,
                     'type' => 'Egreso',
                 ]);
             }
-            
+
             // Eliminar el registro
             $historyChangeCurrency->delete();
 
@@ -393,8 +399,8 @@ class HistoryChangeCurrencyController extends Controller
                 'currency_id' => $request->currency_id,
                 'amount' => (float) $amount,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda actualizado - Salida: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda origen: ' . $originMethod->currency->name . 
+                'description' => 'Cambio de moneda actualizado - Salida: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda origen: ' . $originMethod->currency->name .
                                 ' | Método: ' . $originMethod->account_holder,
             ]);
         } else {
@@ -406,8 +412,8 @@ class HistoryChangeCurrencyController extends Controller
                 'user_id' => auth()->id(),
                 'amount' => (float) $amount,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda actualizado - Salida: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda origen: ' . $originMethod->currency->name . 
+                'description' => 'Cambio de moneda actualizado - Salida: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda origen: ' . $originMethod->currency->name .
                                 ' | Método: ' . $originMethod->account_holder,
                 'type' => 'Egreso',
             ]);
@@ -420,9 +426,9 @@ class HistoryChangeCurrencyController extends Controller
                 'currency_id' => $request->currency_receptor_id,
                 'amount' => $amountConverted,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda actualizado - Entrada: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda destino: ' . $destinationMethod->currency->name . 
-                                ' | Método: ' . $destinationMethod->account_holder . 
+                'description' => 'Cambio de moneda actualizado - Entrada: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda destino: ' . $destinationMethod->currency->name .
+                                ' | Método: ' . $destinationMethod->account_holder .
                                 ' | Tasa: ' . number_format($request->exchange_rate, 2),
             ]);
         } else {
@@ -434,9 +440,9 @@ class HistoryChangeCurrencyController extends Controller
                 'user_id' => auth()->id(),
                 'amount' => $amountConverted,
                 'date' => $request->date,
-                'description' => 'Cambio de moneda actualizado - Entrada: ' . ($request->description ?: 'Sin descripción') . 
-                                ' | Moneda destino: ' . $destinationMethod->currency->name . 
-                                ' | Método: ' . $destinationMethod->account_holder . 
+                'description' => 'Cambio de moneda actualizado - Entrada: ' . ($request->description ?: 'Sin descripción') .
+                                ' | Moneda destino: ' . $destinationMethod->currency->name .
+                                ' | Método: ' . $destinationMethod->account_holder .
                                 ' | Tasa: ' . number_format($request->exchange_rate, 2),
                 'type' => 'Ingreso',
             ]);

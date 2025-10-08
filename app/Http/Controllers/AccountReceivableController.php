@@ -31,7 +31,7 @@ class AccountReceivableController extends Controller
         if ($request->ajax()) {
             $data = AccountReceivable::with(['club', 'event', 'currency', 'payments'])
                 ->select('account_receivables.*');
-                
+
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     if ($request->has('search') && $request->search['value'] != '') {
@@ -100,7 +100,7 @@ class AccountReceivableController extends Controller
         $currencies = Currency::all();
         $events = Event::orderBy('name', 'asc')->get();
         $statuses = ['Pendiente', 'En Proceso', 'Completado', 'Vencido'];
-        
+
         return view('account-receivable.index', compact('paymentMethods', 'currencies', 'events', 'statuses'));
     }
 
@@ -121,7 +121,7 @@ class AccountReceivableController extends Controller
         try {
             $event = Event::findOrFail($eventId);
             $clubs = $event->clubs()->orderBy('name', 'asc')->get();
-            
+
             return response()->json($clubs);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Error al obtener clubs'], 500);
@@ -139,9 +139,9 @@ class AccountReceivableController extends Controller
             return redirect()->route('account-receivable.index')
                 ->with('error', 'La cuenta por cobrar no tiene un club asociado válido.');
         }
-        
+
         $accountReceivable->load(['club', 'event', 'currency', 'supplier', 'payments']);
-        
+
         return view('account-receivable.show', compact('accountReceivable'));
     }
 
@@ -151,10 +151,10 @@ class AccountReceivableController extends Controller
     public function edit($id)
     {
         $accountReceivable = AccountReceivable::with(['club', 'event', 'currency', 'supplier'])->findOrFail($id);
-        
+
         $events = Event::all();
         $currencies = Currency::all();
-        
+
         return view('account-receivable.edit', compact('accountReceivable', 'events', 'currencies'));
     }
 
@@ -164,7 +164,7 @@ class AccountReceivableController extends Controller
     public function update(Request $request, $id)
     {
         $accountReceivable = AccountReceivable::findOrFail($id);
-        
+
         $request->validate([
             'event_id' => 'required|exists:events,id',
             'club_id' => 'required|exists:clubs,id',
@@ -183,25 +183,25 @@ class AccountReceivableController extends Controller
             'liberated_price' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:500'
         ]);
-        
+
         try {
             DB::beginTransaction();
-            
+
             // Limpiar formatos de números
             $data = $request->all();
             $data['has_accommodation'] = (bool) $data['has_accommodation'];
-            $data['player_price'] = (float) str_replace(['.', ','], ['', '.'], $data['player_price']);
-            $data['teacher_price'] = (float) str_replace(['.', ','], ['', '.'], $data['teacher_price']);
-            $data['companion_price'] = (float) str_replace(['.', ','], ['', '.'], $data['companion_price']);
-            $data['driver_price'] = (float) str_replace(['.', ','], ['', '.'], $data['driver_price']);
-            $data['liberated_price'] = (float) str_replace(['.', ','], ['', '.'], $data['liberated_price']);
-            
+//            $data['player_price'] = (float) str_replace(['.', ','], ['', '.'], $data['player_price']);
+//            $data['teacher_price'] = (float) str_replace(['.', ','], ['', '.'], $data['teacher_price']);
+//            $data['companion_price'] = (float) str_replace(['.', ','], ['', '.'], $data['companion_price']);
+//            $data['driver_price'] = (float) str_replace(['.', ','], ['', '.'], $data['driver_price']);
+//            $data['liberated_price'] = (float) str_replace(['.', ','], ['', '.'], $data['liberated_price']);
+
             $data['players_quantity'] = (int) str_replace('.', '', $data['players_quantity']);
             $data['teachers_quantity'] = (int) str_replace('.', '', $data['teachers_quantity']);
             $data['companions_quantity'] = (int) str_replace('.', '', $data['companions_quantity']);
             $data['drivers_quantity'] = (int) str_replace('.', '', $data['drivers_quantity']);
             $data['liberated_quantity'] = (int) str_replace('.', '', $data['liberated_quantity']);
-            
+
             // Calcular totales
             $data['total_players'] = $data['players_quantity'] * $data['player_price'];
             $data['total_teachers'] = $data['teachers_quantity'] * $data['teacher_price'];
@@ -210,14 +210,14 @@ class AccountReceivableController extends Controller
             $data['total_liberated'] = $data['liberated_quantity'] * $data['liberated_price'];
             $data['total_people'] = $data['players_quantity'] + $data['teachers_quantity'] + $data['companions_quantity'] + $data['drivers_quantity'] + $data['liberated_quantity'];
             $data['total_amount'] = $data['total_players'] + $data['total_teachers'] + $data['total_companions'] + $data['total_drivers'] + $data['total_liberated'];
-            
+
             $accountReceivable->update($data);
-            
+
             DB::commit();
-            
+
             return redirect()->route('account-receivable.index')
                 ->with('success', 'Cuenta por cobrar actualizada correctamente.');
-                
+
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()
@@ -232,7 +232,7 @@ class AccountReceivableController extends Controller
     public function destroy($id)
     {
         $accountReceivable = AccountReceivable::findOrFail($id);
-        
+
         // Verificar que no tenga pagos registrados
         if ($accountReceivable->payments->count() > 0) {
             return response()->json([
@@ -240,15 +240,15 @@ class AccountReceivableController extends Controller
                 'message' => 'No se puede eliminar una cuenta por cobrar que tiene pagos registrados.'
             ], 400);
         }
-        
+
         try {
             $accountReceivable->delete();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Cuenta por cobrar eliminada correctamente.'
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -264,7 +264,7 @@ class AccountReceivableController extends Controller
     {
         try {
             $event = Event::findOrFail($eventId);
-            
+
             // Obtener proveedores asignados al evento que sean de categoría Hotel
             $hotelSuppliers = $event->suppliers()
                 ->whereHas('categorySupplier', function($query) {
@@ -273,7 +273,7 @@ class AccountReceivableController extends Controller
                 ->with('categorySupplier')
                 ->orderBy('name', 'asc')
                 ->get();
-            
+
             return response()->json($hotelSuppliers);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Error al obtener proveedores hoteleros'], 500);
@@ -287,10 +287,10 @@ class AccountReceivableController extends Controller
     {
         try {
             DB::beginTransaction();
-            
+
             // Debug temporal para ver los datos recibidos
             \Log::info('AccountReceivable store data:', $request->all());
-            
+
             // Verificar que club_id esté presente
             if (!$request->has('club_id') || empty($request->club_id)) {
                 throw new \Exception('El campo club_id es requerido');
@@ -371,7 +371,7 @@ class AccountReceivableController extends Controller
 
             $data = $request->all();
             $receivable = AccountReceivable::findOrFail($data['receivable_id']);
-            
+
             // Limpiar puntos de miles y comas del monto antes de guardar
             $data['amount'] = str_replace(['.', ','], ['', '.'], $data['amount']);
 
@@ -383,13 +383,13 @@ class AccountReceivableController extends Controller
 
             // Determinar la moneda correcta para el EventMovement
             $currencyId = $receivable->currency_id; // Por defecto, usar la moneda de la cuenta por cobrar
-            
+
             // Si se especifica un método de pago, usar su moneda
             if (isset($data['method_payment_id'])) {
                 $methodPayment = MethodPayment::find($data['method_payment_id']);
                 if ($methodPayment) {
                     $currencyId = $methodPayment->currency_id;
-                    
+
                     // Validar que las monedas coincidan
                     if ($receivable->currency_id !== $methodPayment->currency_id) {
                         throw new \Exception('La moneda de la cuenta por cobrar no coincide con la moneda del método de pago seleccionado');
@@ -424,7 +424,7 @@ class AccountReceivableController extends Controller
             // Actualizar el método de pago si se especifica
             if (isset($data['method_payment_id']) && $payment) {
                 $payment->update(['method_payment_id' => $data['method_payment_id']]);
-                
+
                 // Actualizar el balance del método de pago
                 $this->updatePaymentMethodBalance($data['method_payment_id'], $data['amount'], 'Ingreso');
             }
@@ -474,7 +474,7 @@ class AccountReceivableController extends Controller
         try {
             // Buscar el pago con sus relaciones
             $payment = AccountReceivablePayment::with(['accountReceivable.club', 'accountReceivable.event', 'accountReceivable.currency'])->findOrFail($paymentId);
-            
+
             // Verificar que el pago existe y tiene las relaciones necesarias
             if (!$payment->accountReceivable || !$payment->accountReceivable->club || !$payment->accountReceivable->event || !$payment->accountReceivable->currency) {
                 throw new \Exception('No se pudo encontrar la información completa del pago (club, evento o moneda faltante)');
@@ -490,10 +490,10 @@ class AccountReceivableController extends Controller
 
             // Configurar el PDF
             $pdf->setPaper('a4', 'portrait');
-            
+
             // Generar el nombre del archivo
             $fileName = 'Recibo_' . $payment->accountReceivable->club->name . '_' . $payment->id . '.pdf';
-            
+
             // Retornar el PDF para descarga
             return $pdf->stream($fileName);
 
@@ -513,13 +513,13 @@ class AccountReceivableController extends Controller
         try {
             // Buscar la cuenta por cobrar con todas sus relaciones
             $accountReceivable = AccountReceivable::with([
-                'club', 
-                'event', 
-                'currency', 
-                'supplier', 
+                'club',
+                'event',
+                'currency',
+                'supplier',
                 'payments'
             ])->findOrFail($id);
-            
+
             // Verificar que la cuenta por cobrar existe y tiene las relaciones necesarias
             if (!$accountReceivable->club || !$accountReceivable->event || !$accountReceivable->currency) {
                 throw new \Exception('No se pudo encontrar la información completa de la cuenta por cobrar (club, evento o moneda faltante)');
@@ -532,10 +532,10 @@ class AccountReceivableController extends Controller
 
             // Configurar el PDF
             $pdf->setPaper('a4', 'portrait');
-            
+
             // Generar el nombre del archivo
             $fileName = 'Detalle_Cuenta_' . $accountReceivable->club->name . '_' . $accountReceivable->id . '.pdf';
-            
+
             // Retornar el PDF para descarga
             return $pdf->stream($fileName);
 

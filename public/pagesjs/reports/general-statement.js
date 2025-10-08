@@ -84,7 +84,7 @@ class MovementsStatementManager {
         console.log('DataTable de Movimientos creado correctamente');
     }
 
-    
+
 
     // Configuración del lenguaje
     getDatatableLanguage() {
@@ -122,32 +122,32 @@ class MovementsStatementManager {
         return [
             {
                 targets: 0,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     `<span class='text-nowrap'>${moment(full.date).format("DD/MM/YYYY")}</span>`
             },
             {
                 targets: 1,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.event?.name)
             },
             {
                 targets: 2,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderDescription(full.description)
             },
             {
                 targets: 3,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderAmount(full, 'Ingreso')
             },
             {
                 targets: 4,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderAmount(full, 'Egreso')
             },
             {
                 targets: 5,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     `<span class='text-nowrap'>${full.currency?.name} ${full.currency?.symbol}</span>`
             },
             {
@@ -180,12 +180,12 @@ class MovementsStatementManager {
             },
             {
                 targets: 8,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.club?.name)
             },
             {
                 targets: 9,
-                render: (data, type, full) => 
+                render: (data, type, full) =>
                     this.renderOptionalField(full.supplier?.name)
             },
             {
@@ -219,13 +219,13 @@ class MovementsStatementManager {
         if (!method?.account_holder) {
             return `<span class='text-nowrap'> - </span>`;
         }
-        
+
         // Texto para mostrar en la celda (con <br> para indentación visual)
         const displayText = `${method.account_holder} - ${method.entity?.name} - ${method.type_account}`;
-        
+
         // Texto para el tooltip (con saltos de línea reales, sin HTML)
         const tooltipText = `${method.account_holder} - ${method.entity?.name} - ${method.type_account}`;
-        
+
         return `<span class='text-nowrap text-center'>${displayText}</span>`;
     }
 
@@ -244,7 +244,7 @@ class MovementsStatementManager {
     // Configuración de filtros
     setupFilters() {
         console.log('Configurando filtros de movimientos...');
-        
+
         this.loadEventFilter();
         this.loadCategoryIncomeFilter();
         this.loadCategoryEgressFilter();
@@ -255,7 +255,7 @@ class MovementsStatementManager {
     // Cargar filtro de eventos
     loadEventFilter() {
         console.log('Cargando filtro de eventos...');
-        
+
         $.get(CONFIG.endpoints.events, (events) => {
             console.log('Eventos cargados:', events.length);
             const select = $('#event_filter');
@@ -270,7 +270,7 @@ class MovementsStatementManager {
     // Cargar filtro de categorías de ingreso
     loadCategoryIncomeFilter() {
         console.log('Cargando filtro de categorías de ingreso...');
-        
+
         $.get(CONFIG.endpoints.categoryIncomes, (categories) => {
             console.log('Categorías de ingreso cargadas:', categories.length);
             const select = $('#category_income_filter');
@@ -285,7 +285,7 @@ class MovementsStatementManager {
     // Cargar filtro de categorías de egreso
     loadCategoryEgressFilter() {
         console.log('Cargando filtro de categorías de egreso...');
-        
+
         $.get(CONFIG.endpoints.categoryEgress, (categories) => {
             console.log('Categorías de egreso cargadas:', categories.length);
             const select = $('#category_egress_filter');
@@ -300,13 +300,13 @@ class MovementsStatementManager {
     // Configurar eventos de filtros
     setupFilterEvents() {
         console.log('Configurando eventos de filtros...');
-        
+
         // Eventos para recargar la tabla cuando cambien los filtros
         $('#event_filter, #category_income_filter, #category_egress_filter, #start_date_filter, #end_date_filter').on('change', () => {
             console.log('Filtro cambiado, recargando tabla...');
             this.datatable.ajax.reload();
         });
-        
+
         // Botón para limpiar filtros
         $('#clear_filters').on('click', () => {
             console.log('Limpiando filtros...');
@@ -328,7 +328,7 @@ class MovementsStatementManager {
             e.preventDefault();
             this.exportToExcel();
         });
-        
+
         console.log('Eventos de filtros configurados');
     }
 
@@ -372,20 +372,43 @@ class MovementsStatementManager {
     // Inicializar event listeners
     initializeEventListeners() {
         // Event listeners adicionales si son necesarios
+        document.addEventListener('DOMContentLoaded', () => {
+            const pdfBtn = document.getElementById('exportPdfBtn');
+            const excelBtn = document.getElementById('exportExcelBtn');
+            const eventFilter = $('#event_filter').val();
+
+            console.log(eventFilter);
+            pdfBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const eventValue = eventFilter.value || '';
+                const baseUrl = "{{ route('report.movementsStatementPdf') }}";
+                const finalUrl = `${baseUrl}?event_id=${encodeURIComponent(eventValue)}`;
+                // window.open(finalUrl, '_blank');
+            });
+
+            excelBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const eventValue = eventFilter.value || '';
+                const baseUrl = "{{ route('report.movementsStatementExcel') }}";
+                const finalUrl = `${baseUrl}?event_filter=${encodeURIComponent(eventValue)}`;
+                window.location.href = finalUrl;
+            });
+        });
+
     }
 
     // Función de depuración para verificar datos
     debugData() {
         const data = this.datatable.data().toArray();
         console.log('Total de registros de movimientos cargados:', data.length);
-        
+
         if (data.length > 0) {
             console.log('Primer registro de movimientos:', data[0]);
             console.log('Categoría de ingreso:', data[0].categoryIncome);
             console.log('Categoría de egreso:', data[0].categoryEgress);
             console.log('Tipo de movimiento:', data[0].type);
             console.log('Método de pago:', data[0].method_payment || data[0].methodPayment);
-            
+
             data.forEach((item, index) => {
                 if (index < 5) { // Mostrar los primeros 5 registros
                     const methodPayment = item.method_payment || item.methodPayment;
