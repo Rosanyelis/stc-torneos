@@ -205,7 +205,7 @@ class EventController extends Controller
                 if ($pendingAmount > 0) {
                     $clubsWithAccounts[] = [
                         'id' => $receivable->club_id, // Usar el ID del club para el select
-                        'name' => $receivable->club->name . ' - Cuenta #' . $receivable->id . ' (Pendiente: ' . number_format($pendingAmount, 2) . ' ' . $receivable->currency->symbol . ')',
+                        'name' => $receivable->club->name . ' - Cuenta #' . $receivable->id,
                         'club_id' => $receivable->club_id,
                         'pending_amount' => $pendingAmount,
                         'currency_symbol' => $receivable->currency->symbol,
@@ -328,7 +328,7 @@ class EventController extends Controller
                 if ($pendingAmount > 0) {
                     $suppliersWithAccounts[] = [
                         'id' => $payable->supplier_id, // Usar el ID del proveedor para el select
-                        'name' => $payable->supplier->name . ' - Cuenta #' . $payable->id . ' (Pendiente: ' . number_format($pendingAmount, 2) . ' ' . $payable->currency->symbol . ')',
+                        'name' => $payable->supplier->name . ' - Cuenta #' . $payable->id,
                         'supplier_id' => $payable->supplier_id,
                         'pending_amount' => $pendingAmount,
                         'currency_symbol' => $payable->currency->symbol,
