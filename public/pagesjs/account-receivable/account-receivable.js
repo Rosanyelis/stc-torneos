@@ -106,12 +106,16 @@ document.addEventListener('DOMContentLoaded', () => {
             totales[moneda] += pendingAmount;
         });
 
+        document.querySelectorAll('#monedas h4[id^="totalIngresos"]').forEach(el => {
+            el.textContent = '0';
+        });
+
         Object.entries(totales).forEach(([moneda, total, symbol]) => {
             // Elimina espacios y acentos para el id
             const id = 'totalPendiente' + moneda.normalize("NFD").replace(/[\u0300-\u036f\s]/g, '');
             const $el = document.getElementById(id);
             if ($el) {
-                $el.textContent = '';
+                $el.textContent = $el.textContent.substring(0, 2);
                 $el.textContent = $el.textContent + `${numberFormat.format(total)}`;
             }
         });
