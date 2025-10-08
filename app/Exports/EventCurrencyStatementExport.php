@@ -113,7 +113,7 @@ class EventCurrencyStatementExport implements FromArray, WithHeadings, WithStyle
         $data[] = [];
 
         // Encabezados de monedas
-        $headers = ['Concepto'];
+        $headers = ['CONCEPTO'];
         foreach ($this->monedas as $moneda) {
             $headers[] = strtoupper($moneda->name);
         }
