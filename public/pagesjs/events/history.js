@@ -505,7 +505,9 @@ class HistoryManager {
                     console.log('pendingAmount', pendingAmount[1])
                     console.log('amount', amount)
                     if (pendingAmount[1] && amount) {
-                        const total = parseFloat(pendingAmount[1]) - parseFloat(amount);
+                        console.log(parseFloat(pendingAmount[1]));
+                        console.log(parseFloat(amount));
+                        const total = parseFloat(pendingAmount[1].replace(/,/g, '')) - parseFloat(amount.replace(/,/g, ''));
                         console.log('total', total);
                         // description += ` - ${clubText}`;
                         description += ` - ${textTemp[0]} Pendiente: ${total} ${pendingAmount[2]}`;

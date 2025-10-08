@@ -168,7 +168,7 @@ class ReportController extends Controller
         $currencies = Currency::all();
         $events = Event::all();
 
-        return view('reports.expense-report', compact('paymentMethods', 'currencies','events'));
+        return view('reports.expense-report', compact('paymentMethods', 'currencies', 'events'));
     }
 
     public function listEvent()
@@ -853,7 +853,6 @@ class ReportController extends Controller
      */
     public function movementsStatementPdf(Request $request)
     {
-        dd($request->all());
         $data = EventMovement::with([
             'event',
             'currency',

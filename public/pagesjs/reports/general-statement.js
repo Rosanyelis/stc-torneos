@@ -35,9 +35,9 @@ class MovementsStatementManager {
 
     // Inicialización del DataTable
     initializeDatatable() {
-        console.log('Inicializando DataTable de Movimientos...');
+        // console.log('Inicializando DataTable de Movimientos...');
         const table = $(CONFIG.selectors.datatable);
-        console.log('Tabla encontrada:', table.length);
+        // console.log('Tabla encontrada:', table.length);
         if (!table.length) {
             console.log('No se encontró la tabla, saliendo...');
             return;
@@ -81,9 +81,8 @@ class MovementsStatementManager {
             }
         });
 
-        console.log('DataTable de Movimientos creado correctamente');
+        // console.log('DataTable de Movimientos creado correctamente');
     }
-
 
 
     // Configuración del lenguaje
@@ -240,24 +239,23 @@ class MovementsStatementManager {
     }
 
 
-
     // Configuración de filtros
     setupFilters() {
-        console.log('Configurando filtros de movimientos...');
+        // console.log('Configurando filtros de movimientos...');
 
         this.loadEventFilter();
         this.loadCategoryIncomeFilter();
         this.loadCategoryEgressFilter();
         this.setupFilterEvents();
-        console.log('Filtros de movimientos configurados correctamente');
+        // console.log('Filtros de movimientos configurados correctamente');
     }
 
     // Cargar filtro de eventos
     loadEventFilter() {
-        console.log('Cargando filtro de eventos...');
+        // console.log('Cargando filtro de eventos...');
 
         $.get(CONFIG.endpoints.events, (events) => {
-            console.log('Eventos cargados:', events.length);
+            // console.log('Eventos cargados:', events.length);
             const select = $('#event_filter');
             events.forEach(event => {
                 select.append(`<option value="${event.id}">${event.name} - ${event.year}</option>`);
@@ -269,10 +267,10 @@ class MovementsStatementManager {
 
     // Cargar filtro de categorías de ingreso
     loadCategoryIncomeFilter() {
-        console.log('Cargando filtro de categorías de ingreso...');
+        // console.log('Cargando filtro de categorías de ingreso...');
 
         $.get(CONFIG.endpoints.categoryIncomes, (categories) => {
-            console.log('Categorías de ingreso cargadas:', categories.length);
+            // console.log('Categorías de ingreso cargadas:', categories.length);
             const select = $('#category_income_filter');
             categories.forEach(category => {
                 select.append(`<option value="${category.id}">${category.name}</option>`);
@@ -284,10 +282,10 @@ class MovementsStatementManager {
 
     // Cargar filtro de categorías de egreso
     loadCategoryEgressFilter() {
-        console.log('Cargando filtro de categorías de egreso...');
+        // console.log('Cargando filtro de categorías de egreso...');
 
         $.get(CONFIG.endpoints.categoryEgress, (categories) => {
-            console.log('Categorías de egreso cargadas:', categories.length);
+            // console.log('Categorías de egreso cargadas:', categories.length);
             const select = $('#category_egress_filter');
             categories.forEach(category => {
                 select.append(`<option value="${category.id}">${category.name}</option>`);
@@ -299,17 +297,17 @@ class MovementsStatementManager {
 
     // Configurar eventos de filtros
     setupFilterEvents() {
-        console.log('Configurando eventos de filtros...');
+        // console.log('Configurando eventos de filtros...');
 
         // Eventos para recargar la tabla cuando cambien los filtros
         $('#event_filter, #category_income_filter, #category_egress_filter, #start_date_filter, #end_date_filter').on('change', () => {
-            console.log('Filtro cambiado, recargando tabla...');
+            // console.log('Filtro cambiado, recargando tabla...');
             this.datatable.ajax.reload();
         });
 
         // Botón para limpiar filtros
         $('#clear_filters').on('click', () => {
-            console.log('Limpiando filtros...');
+            // console.log('Limpiando filtros...');
             $('#event_filter').val('');
             $('#category_income_filter').val('');
             $('#category_egress_filter').val('');
@@ -329,7 +327,7 @@ class MovementsStatementManager {
             this.exportToExcel();
         });
 
-        console.log('Eventos de filtros configurados');
+        // console.log('Eventos de filtros configurados');
     }
 
     // Actualizar totales
@@ -340,7 +338,7 @@ class MovementsStatementManager {
         data.forEach(item => {
             const currencyName = item.currency?.name || 'Unknown';
             if (!totals[currencyName]) {
-                totals[currencyName] = { ingresos: 0, egresos: 0 };
+                totals[currencyName] = {ingresos: 0, egresos: 0};
             }
 
             if (item.type === 'Ingreso') {
@@ -372,58 +370,81 @@ class MovementsStatementManager {
     // Inicializar event listeners
     initializeEventListeners() {
         // Event listeners adicionales si son necesarios
-        document.addEventListener('DOMContentLoaded', () => {
+
+        const run = () => {
             const pdfBtn = document.getElementById('exportPdfBtn');
             const excelBtn = document.getElementById('exportExcelBtn');
-            const eventFilter = $('#event_filter').val();
+            // Usa el ELEMENTO, no el valor
+            const eventFilterEl = document.getElementById('event_filter');
+            const categoryIncomeEl = document.getElementById('category_income_filter');
+            const categoryEgressEl = document.getElementById('category_egress_filter');
+            const startDateEl = document.getElementById('start_date_filter');
+            const endDateEl = document.getElementById('end_date_filter');
 
-            console.log(eventFilter);
+            if (!pdfBtn || !excelBtn) {
+                console.warn('No encontré los botones exportPdfBtn/exportExcelBtn');
+                return;
+            }
+
             pdfBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                const eventValue = eventFilter.value || '';
-                const baseUrl = "{{ route('report.movementsStatementPdf') }}";
-                const finalUrl = `${baseUrl}?event_id=${encodeURIComponent(eventValue)}`;
-                // window.open(finalUrl, '_blank');
+                const eventValue = (eventFilterEl?.value ?? '').toString();
+                const categoryIncomeValue = (categoryIncomeEl?.value ?? '').toString();
+                const categoryEgressValue = (categoryEgressEl?.value ?? '').toString();
+                const startDateValue = (startDateEl?.value ?? '').toString();
+                const endDateValue = (endDateEl?.value ?? '').toString();
+
+                const baseUrl = "estado-movimientos/pdf";
+
+                const finalUrl = `${baseUrl}?event_id=${encodeURIComponent(eventValue)}&category_income_id=${encodeURIComponent(categoryIncomeValue)}&category_egress_id=${encodeURIComponent(categoryEgressValue)}&start_date=${encodeURIComponent(startDateValue)}&end_date=${encodeURIComponent(endDateValue)}`;
+                window.open(finalUrl, '_blank');
             });
 
             excelBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                const eventValue = eventFilter.value || '';
+                const eventValue = (eventFilterEl?.value ?? '').toString();
                 const baseUrl = "{{ route('report.movementsStatementExcel') }}";
                 const finalUrl = `${baseUrl}?event_filter=${encodeURIComponent(eventValue)}`;
                 window.location.href = finalUrl;
             });
-        });
+        };
+
+        // Si el DOM ya está listo, corre de una; si no, espera al evento
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', run);
+        } else {
+            run();
+        }
 
     }
 
     // Función de depuración para verificar datos
     debugData() {
         const data = this.datatable.data().toArray();
-        console.log('Total de registros de movimientos cargados:', data.length);
+        // console.log('Total de registros de movimientos cargados:', data.length);
 
         if (data.length > 0) {
-            console.log('Primer registro de movimientos:', data[0]);
-            console.log('Categoría de ingreso:', data[0].categoryIncome);
-            console.log('Categoría de egreso:', data[0].categoryEgress);
-            console.log('Tipo de movimiento:', data[0].type);
-            console.log('Método de pago:', data[0].method_payment || data[0].methodPayment);
+            // console.log('Primer registro de movimientos:', data[0]);
+            // console.log('Categoría de ingreso:', data[0].categoryIncome);
+            // console.log('Categoría de egreso:', data[0].categoryEgress);
+            // console.log('Tipo de movimiento:', data[0].type);
+            // console.log('Método de pago:', data[0].method_payment || data[0].methodPayment);
 
             data.forEach((item, index) => {
                 if (index < 5) { // Mostrar los primeros 5 registros
                     const methodPayment = item.method_payment || item.methodPayment;
-                    console.log(`Registro de movimiento ${index + 1}:`, {
-                        id: item.id,
-                        type: item.type,
-                        description: item.description,
-                        categoryIncome: item.categoryIncome?.name || item.category_income?.name || 'NULL',
-                        categoryEgress: item.categoryEgress?.name || item.category_egress?.name || 'NULL',
-                        methodPayment: methodPayment ? {
-                            account_holder: methodPayment.account_holder,
-                            entity: methodPayment.entity?.name,
-                            type_account: methodPayment.type_account
-                        } : 'NULL'
-                    });
+                    // console.log(`Registro de movimiento ${index + 1}:`, {
+                    //     id: item.id,
+                    //     type: item.type,
+                    //     description: item.description,
+                    //     categoryIncome: item.categoryIncome?.name || item.category_income?.name || 'NULL',
+                    //     categoryEgress: item.categoryEgress?.name || item.category_egress?.name || 'NULL',
+                    //     methodPayment: methodPayment ? {
+                    //         account_holder: methodPayment.account_holder,
+                    //         entity: methodPayment.entity?.name,
+                    //         type_account: methodPayment.type_account
+                    //     } : 'NULL'
+                    // });
                 }
             });
         } else {
@@ -459,8 +480,8 @@ class MovementsStatementManager {
 }
 
 // Inicialización cuando el DOM esté listo
-$(document).ready(function() {
-    console.log('Movements Statement Manager: Inicializando...');
+$(document).ready(function () {
+    // console.log('Movements Statement Manager: Inicializando...');
     new MovementsStatementManager();
-    console.log('Movements Statement Manager: Inicializado correctamente');
+    // console.log('Movements Statement Manager: Inicializado correctamente');
 });
