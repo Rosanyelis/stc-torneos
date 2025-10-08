@@ -99,7 +99,8 @@ class AccountReceivableController extends Controller
         $paymentMethods = MethodPayment::all();
         $currencies = Currency::all();
         $events = Event::orderBy('name', 'asc')->get();
-        $statuses = ['Pendiente', 'En Proceso', 'Completado', 'Vencido'];
+//        $statuses = ['Pendiente', 'En Proceso', 'Completado', 'Vencido'];
+        $statuses = ['Pendiente', 'Completado'];
 
         return view('account-receivable.index', compact('paymentMethods', 'currencies', 'events', 'statuses'));
     }
@@ -189,18 +190,18 @@ class AccountReceivableController extends Controller
 
             // Limpiar formatos de números
             $data = $request->all();
-            $data['has_accommodation'] = (bool) $data['has_accommodation'];
+            $data['has_accommodation'] = (bool)$data['has_accommodation'];
 //            $data['player_price'] = (float) str_replace(['.', ','], ['', '.'], $data['player_price']);
 //            $data['teacher_price'] = (float) str_replace(['.', ','], ['', '.'], $data['teacher_price']);
 //            $data['companion_price'] = (float) str_replace(['.', ','], ['', '.'], $data['companion_price']);
 //            $data['driver_price'] = (float) str_replace(['.', ','], ['', '.'], $data['driver_price']);
 //            $data['liberated_price'] = (float) str_replace(['.', ','], ['', '.'], $data['liberated_price']);
 
-            $data['players_quantity'] = (int) str_replace('.', '', $data['players_quantity']);
-            $data['teachers_quantity'] = (int) str_replace('.', '', $data['teachers_quantity']);
-            $data['companions_quantity'] = (int) str_replace('.', '', $data['companions_quantity']);
-            $data['drivers_quantity'] = (int) str_replace('.', '', $data['drivers_quantity']);
-            $data['liberated_quantity'] = (int) str_replace('.', '', $data['liberated_quantity']);
+            $data['players_quantity'] = (int)str_replace('.', '', $data['players_quantity']);
+            $data['teachers_quantity'] = (int)str_replace('.', '', $data['teachers_quantity']);
+            $data['companions_quantity'] = (int)str_replace('.', '', $data['companions_quantity']);
+            $data['drivers_quantity'] = (int)str_replace('.', '', $data['drivers_quantity']);
+            $data['liberated_quantity'] = (int)str_replace('.', '', $data['liberated_quantity']);
 
             // Calcular totales
             $data['total_players'] = $data['players_quantity'] * $data['player_price'];
@@ -267,7 +268,7 @@ class AccountReceivableController extends Controller
 
             // Obtener proveedores asignados al evento que sean de categoría Hotel
             $hotelSuppliers = $event->suppliers()
-                ->whereHas('categorySupplier', function($query) {
+                ->whereHas('categorySupplier', function ($query) {
                     $query->where('name', 'Hotel');
                 })
                 ->with('categorySupplier')
