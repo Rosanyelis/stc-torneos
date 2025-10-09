@@ -84,7 +84,7 @@ class EgressReportsManager {
                     targets: 2, // Columna índice 2 (la tercera columna)
                     render: function (data, type, row) {
                         // Primero verifica si existe expense.name
-                        if (row.expense && row.expense.category_expense && row.expense.subcategory_expense.name) {
+                        if (row.expense && row.expense.category_expense && row.expense.subcategory_expense?.name) {
                             return row.expense.category_expense.name + " - " + row.expense.subcategory_expense.name;
                         }
                         // Si no, verifica supplier.name

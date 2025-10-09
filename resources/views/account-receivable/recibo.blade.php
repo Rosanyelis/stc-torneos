@@ -156,7 +156,7 @@
             </tr>
             <tr>
                 <th style="width: 50%; text-align: left;">Fecha de Pago:</th>
-                <td style="width: 50%; text-align: right;">{{ \Carbon\Carbon::parse($payment->created_at)->format('d/m/Y') }}</td>
+                <td style="width: 50%; text-align: right;">{{ \Carbon\Carbon::parse($payment->date)->format('d/m/Y') }}
             </tr>
             <tr>
                 <th style="width: 50%; text-align: left;">Observación:</th>
