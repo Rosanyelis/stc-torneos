@@ -27,14 +27,14 @@
                             <div class="row gy-5">
                                 <div class="col-md-4 ">
                                     <div class="form-floating form-floating-outline">
-                                        <select class="form-select @error('category_method_payment_id') is-invalid @enderror select2" 
+                                        <select class="form-select @error('category_method_payment_id') is-invalid @enderror select2"
                                         id="category_method_payment_id" name="category_method_payment_id" required>
                                             <option value="">Seleccione una categoria</option>
                                             @foreach($categoryMethodPayments as $categoryMethodPayment)
                                                 <option value="{{ $categoryMethodPayment->id }}" {{ $methodPayment->category_method_payment_id == $categoryMethodPayment->id ? 'selected' : '' }}>
                                                     {{ $categoryMethodPayment->name }}
                                                 </option>
-                                            @endforeach 
+                                            @endforeach
                                         </select>
                                         <label for="category_method_payment_id">Categoria *</label>
                                         @error('category_method_payment_id')
@@ -44,7 +44,7 @@
                                 </div>
                                 <div class="col-md-4 ">
                                     <div class="form-floating form-floating-outline">
-                                        <select class="form-select @error('entity_id') is-invalid @enderror select2" 
+                                        <select class="form-select @error('entity_id') is-invalid @enderror select2"
                                         id="entity_id" name="entity_id" required>
                                             <option value="">Seleccione una Entidad</option>
                                             @foreach($entities as $entity)
@@ -61,7 +61,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-floating form-floating-outline">
-                                        <select class="form-select @error('currency_id') is-invalid @enderror select2" 
+                                        <select class="form-select @error('currency_id') is-invalid @enderror select2"
                                         id="currency_id" name="currency_id" required>
                                             <option value="">Seleccione una Moneda</option>
                                             @foreach($currencies as $currency)
@@ -114,10 +114,10 @@
                                         @endif
                                     </div>
                                 </div>
-                    
+
                                 <div class="col-md-4">
                                     <div class="form-floating form-floating-outline">
-                                        <select class="form-select @error('type_account') is-invalid @enderror select2"     
+                                        <select class="form-select @error('type_account') is-invalid @enderror select2"
                                         id="type_account" name="type_account" required>
                                             <option value="">Seleccione un tipo de cuenta</option>
                                             <option value="Propia" {{ $methodPayment->type_account == 'Propia' ? 'selected' : '' }}>Propia</option>
@@ -142,14 +142,14 @@
                                             placeholder="Ingrese numero de cuenta"
                                             value="{{ $methodPayment->account_number }}"
                                             autofocus>
-                                        <label for="account_number">Numero de cuenta</label>   
+                                        <label for="account_number">Numero de cuenta</label>
                                         @if($errors->has('account_number'))
                                         <div class="invalid-feedback">
                                             {{ $errors->first('account_number') }}
                                         </div>
                                         @endif
                                     </div>
-                                </div>      
+                                </div>
                                 <div class="col-md-4">
                                     <div class="form-floating form-floating-outline">
                                         <input
@@ -167,24 +167,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="form-floating form-floating-outline">
-                                        <input
-                                            type="text"
-                                            class="form-control form-control-sm {{ $errors->has('initial_balance') ? 'is-invalid' : '' }}"
-                                            id="initial_balance"
-                                            name="initial_balance"
-                                            placeholder="Ingrese saldo inicial"
-                                            value="{{ $methodPayment->initial_balance }}"
-                                            autofocus>
-                                        <label for="initial_balance">Saldo inicial</label>
-                                        @if($errors->has('initial_balance'))
-                                        <div class="invalid-feedback">
-                                            {{ $errors->first('initial_balance') }}
-                                        </div>
-                                        @endif
-                                    </div>
-                                </div>
+
                             </div>
                             <div class="row justify-content-end mt-4">
                                 <div class=" col-md-1">

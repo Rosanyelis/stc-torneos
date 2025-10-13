@@ -60,7 +60,7 @@ class MethodPaymentController extends Controller
     {
         try {
             $data = $request->validated();
-            $data['current_balance'] = $data['initial_balance'];    
+            $data['current_balance'] = $data['initial_balance'];
             $methodPayment = MethodPayment::create($data);
             return redirect()->route('method-payment.index')->with('success', 'Método de pago creado correctamente');
         } catch (\Exception $e) {
@@ -101,9 +101,9 @@ class MethodPaymentController extends Controller
     public function update(UpdateMethodPaymentRequest $request, $methodPayment)
     {
         try {
-            $methodPayment = MethodPayment::find($methodPayment);   
+            $methodPayment = MethodPayment::find($methodPayment);
             $data = $request->validated();
-            $data['current_balance'] = $data['initial_balance'];
+//            $data['current_balance'] = $data['initial_balance'];
             $methodPayment->update($data);
             return redirect()->route('method-payment.index')->with('success', 'Método de pago actualizado correctamente');
         } catch (\Exception $e) {
