@@ -107,7 +107,8 @@ class ReportController extends Controller
                 'methodPayment', 'methodPayment.entity',
                 'methodPayment.categoryMethodPayment', 'supplier', 'expense',
                 'expense.categoryExpense')
-                ->where('type', 'Egreso');
+                ->where('type', 'Egreso')
+                ->where('status', 'Activo');
 
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
