@@ -107,17 +107,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.querySelectorAll('h4[id^="totalPendiente"]').forEach(el => {
-            const symbol = el.textContent.trim().split(' ')[0]; // toma el símbolo antes del espacio
-            el.textContent = `${symbol} 0`;
+            // const symbol = el.textContent.trim().split(' ')[0]; // toma el símbolo antes del espacio
+            // el.textContent = `${symbol} 0`;
+            el.textContent = '0';
         });
 
-        console.log('totales', totales);
         Object.entries(totales).forEach(([moneda, total, symbol]) => {
             // Elimina espacios y acentos para el id
             const id = 'totalPendiente' + moneda.normalize("NFD").replace(/[\u0300-\u036f\s]/g, '');
             const $el = document.getElementById(id);
             if ($el) {
-
                 $el.textContent =  `${numberFormat.format(total)}`;
             }
         });
