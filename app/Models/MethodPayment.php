@@ -63,4 +63,22 @@ class MethodPayment extends Model
     {
         return $this->hasMany(EventMovement::class, 'method_payment_id', 'id');
     }
+
+    public function isCash(): bool
+    {
+        $this->loadMissing('categoryMethodPayment');
+
+        return strcasecmp($this->categoryMethodPayment?->name ?? '', 'Efectivo') === 0;
+    }
+
+    public function assertSufficientBalanceForEgreso(float $amount): void
+    {
+        if ($this->isCash()) {
+            return;
+        }
+
+        if (($this->current_balance ?? 0) < $amount) {
+            throw new \Exception('Saldo insuficiente en el método de pago');
+        }
+    }
 }

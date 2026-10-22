@@ -46,25 +46,35 @@ class EventMovementController extends Controller
                 }
             }
             
-            // Si es un pago de cuenta por cobrar, eliminar el pago usando la relación directa
-            if ($movement->account_receivable_id) {
+            // Si es un pago de cuenta por cobrar, eliminar el pago vinculado
+            if ($movement->account_receivable_payment_id) {
+                $payment = AccountReceivablePayment::find($movement->account_receivable_payment_id);
+                if ($payment) {
+                    $payment->delete();
+                }
+            } elseif ($movement->account_receivable_id) {
                 $payment = AccountReceivablePayment::where('account_receivable_id', $movement->account_receivable_id)
                     ->where('amount', $movement->amount)
                     ->where('date', $movement->date)
                     ->first();
-                
+
                 if ($payment) {
                     $payment->delete();
                 }
             }
-            
-            // Si es un pago a proveedor (cuenta por pagar), eliminar el pago usando la relación directa
-            if ($movement->account_payable_id) {
+
+            // Si es un pago a proveedor (cuenta por pagar), eliminar el pago vinculado
+            if ($movement->account_payable_payment_id) {
+                $payment = AccountPayablePayment::find($movement->account_payable_payment_id);
+                if ($payment) {
+                    $payment->delete();
+                }
+            } elseif ($movement->account_payable_id) {
                 $payment = AccountPayablePayment::where('account_payable_id', $movement->account_payable_id)
                     ->where('amount', $movement->amount)
                     ->where('date', $movement->date)
                     ->first();
-                
+
                 if ($payment) {
                     $payment->delete();
                 }
@@ -136,12 +146,20 @@ class EventMovementController extends Controller
             }
             
             // Actualizar el pago correspondiente en la cuenta por cobrar
-            if ($movement->account_receivable_id) {
+            if ($movement->account_receivable_payment_id) {
+                $payment = AccountReceivablePayment::find($movement->account_receivable_payment_id);
+                if ($payment) {
+                    $payment->update([
+                        'amount' => $newAmount,
+                        'date' => $request->date ?? $movement->date
+                    ]);
+                }
+            } elseif ($movement->account_receivable_id) {
                 $payment = AccountReceivablePayment::where('account_receivable_id', $movement->account_receivable_id)
                     ->where('amount', $oldAmount)
                     ->where('date', $movement->date)
                     ->first();
-                
+
                 if ($payment) {
                     $payment->update([
                         'amount' => $newAmount,
@@ -149,18 +167,28 @@ class EventMovementController extends Controller
                     ]);
                 }
             }
-            
+
             // Actualizar el pago correspondiente en la cuenta por pagar
-            if ($movement->account_payable_id) {
+            if ($movement->account_payable_payment_id) {
+                $payment = AccountPayablePayment::find($movement->account_payable_payment_id);
+                if ($payment) {
+                    $payment->update([
+                        'amount' => $newAmount,
+                        'date' => $request->date ?? $movement->date,
+                        'description' => $request->description ?? $movement->description ?? $payment->description,
+                    ]);
+                }
+            } elseif ($movement->account_payable_id) {
                 $payment = AccountPayablePayment::where('account_payable_id', $movement->account_payable_id)
                     ->where('amount', $oldAmount)
                     ->where('date', $movement->date)
                     ->first();
-                
+
                 if ($payment) {
                     $payment->update([
                         'amount' => $newAmount,
-                        'date' => $request->date ?? $movement->date
+                        'date' => $request->date ?? $movement->date,
+                        'description' => $request->description ?? $movement->description ?? $payment->description,
                     ]);
                 }
             }

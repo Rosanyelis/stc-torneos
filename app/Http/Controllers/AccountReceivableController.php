@@ -385,15 +385,14 @@ class AccountReceivableController extends Controller
             // Determinar la moneda correcta para el EventMovement
             $currencyId = $receivable->currency_id; // Por defecto, usar la moneda de la cuenta por cobrar
 
-            // Si se especifica un método de pago, usar su moneda
+            // Si se especifica un método de pago, usar su moneda y sincronizar la cuenta
             if (isset($data['method_payment_id'])) {
                 $methodPayment = MethodPayment::find($data['method_payment_id']);
                 if ($methodPayment) {
                     $currencyId = $methodPayment->currency_id;
 
-                    // Validar que las monedas coincidan
                     if ($receivable->currency_id !== $methodPayment->currency_id) {
-                        throw new \Exception('La moneda de la cuenta por cobrar no coincide con la moneda del método de pago seleccionado');
+                        $receivable->update(['currency_id' => $methodPayment->currency_id]);
                     }
                 }
             }

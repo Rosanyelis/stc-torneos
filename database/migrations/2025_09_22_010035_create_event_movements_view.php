@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         DB::statement("
-            CREATE VIEW event_movements_view AS
+            CREATE OR REPLACE SQL SECURITY INVOKER VIEW event_movements_view AS
             SELECT 
                 em.id,
                 em.bussines_id,

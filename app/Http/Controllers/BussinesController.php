@@ -315,13 +315,13 @@ class BussinesController extends Controller
         $methodPayment = MethodPayment::findOrFail($paymentMethodId);
         $amount = floatval($amount);
 
+        $currentBalance = floatval($methodPayment->current_balance ?? 0);
+
         if ($type === 'Ingreso') {
-            $methodPayment->current_balance += $amount;
+            $methodPayment->current_balance = $currentBalance + $amount;
         } else if ($type === 'Egreso') {
-            if ($methodPayment->current_balance < $amount) {
-                throw new \Exception('Saldo insuficiente en el método de pago');
-            }
-            $methodPayment->current_balance -= $amount;
+            $methodPayment->assertSufficientBalanceForEgreso($amount);
+            $methodPayment->current_balance = $currentBalance - $amount;
         }
         $methodPayment->save();
     }
@@ -387,10 +387,8 @@ class BussinesController extends Controller
                 if ($newType === 'Ingreso') {
                     $newMethodPayment->current_balance += $newAmount;
                 } elseif ($newType === 'Egreso') {
-                    if ($newMethodPayment->current_balance < $newAmount) {
-                        throw new \Exception('Saldo insuficiente en el método de pago');
-                    }
-                    $newMethodPayment->current_balance -= $newAmount;
+                    $newMethodPayment->assertSufficientBalanceForEgreso($newAmount);
+                    $newMethodPayment->current_balance = floatval($newMethodPayment->current_balance ?? 0) - $newAmount;
                 }
                 $newMethodPayment->save();
             }
@@ -458,10 +456,8 @@ class BussinesController extends Controller
         if ($newMethodPaymentId) {
             $newMethod = MethodPayment::find($newMethodPaymentId);
             if ($newMethod) {
-                if ($newMethod->current_balance < $newAmount) {
-                    throw new \Exception('Saldo insuficiente en el método de pago');
-                }
-                $newMethod->current_balance -= $newAmount;
+                $newMethod->assertSufficientBalanceForEgreso($newAmount);
+                $newMethod->current_balance = floatval($newMethod->current_balance ?? 0) - $newAmount;
                 $newMethod->save();
             }
         }

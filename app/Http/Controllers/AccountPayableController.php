@@ -247,15 +247,8 @@ class AccountPayableController extends Controller
                 throw new \Exception('La moneda de la cuenta por pagar no coincide con la moneda del método de pago');
             }
             
-            // Validar saldo suficiente en el método de pago
-            if ($methodPayment->current_balance < $request->amount) {
-                \Log::warning('Saldo insuficiente en método de pago', [
-                    'method_payment_balance' => $methodPayment->current_balance,
-                    'requested_amount' => $request->amount
-                ]);
-                DB::rollback();
-                throw new \Exception('El método de pago no tiene saldo suficiente');
-            }
+            // Validar saldo suficiente en el método de pago (excepto efectivo)
+            $methodPayment->assertSufficientBalanceForEgreso((float) $request->amount);
             
             // Validar que el monto no exceda el saldo pendiente
             $saldoPagado = $accountPayable->getPaidAmount();

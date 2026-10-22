@@ -135,8 +135,8 @@ class MovementsStatementManager {
             {data: 'event_name'},
             {data: 'club_name'},
             {data: 'supplier_name'},
-            {data: 'formatted_amount'},
-            {data: 'formatted_amount'},
+            {data: 'amount'},
+            {data: 'amount'},
             {data: 'categoryIncome.name'},
             {data: 'categoryEgress.name'},
             {data: 'description'}
@@ -154,8 +154,8 @@ class MovementsStatementManager {
             {
                 targets: 1,
                 render: (data, type, full) => {
-                    const badgeClass = full.movement_type === 'Evento' ? 'badge bg-info' : 'badge bg-warning';
-                    return `<span class="${badgeClass}">${full.movement_type}</span>`;
+                    // Ahora siempre será 'Evento' ya que solo usamos EventMovement
+                    return `<span class="badge bg-info">${full.movement_type || 'Evento'}</span>`;
                 }
             },
             {
@@ -166,14 +166,20 @@ class MovementsStatementManager {
             {
                 targets: 3,
                 render: (data, type, full) => {
-                    const methodPayment = full.methodPayment;
-                    return this.renderMethodPaymentWithTooltip(methodPayment);
+                    // account_info ya viene formateado del servidor
+                    return full.account_info || '-';
                 }
             },
             {
                 targets: 4,
-                render: (data, type, full) =>
-                    `<span class='text-nowrap'>${full.currency?.name || '-'} ${full.currency?.symbol || ''}</span>`
+                render: (data, type, full) => {
+                    // currency es un objeto completo de la relación
+                    const currency = full.currency;
+                    if (currency) {
+                        return `<span class='text-nowrap'>${currency.name || '-'} ${currency.symbol || ''}</span>`;
+                    }
+                    return '<span class="text-nowrap">-</span>';
+                }
             },
             {
                 targets: 5,
@@ -204,9 +210,10 @@ class MovementsStatementManager {
                 targets: 10,
                 render: (data, type, full) => {
                     if (full.type === 'Ingreso') {
-                        const categoryName = full.categoryIncome?.name;
-                        if (categoryName) {
-                            return `<span class="text-nowrap text-primary">${categoryName}</span>`;
+                        // categoryIncome es un objeto completo de la relación
+                        const categoryIncome = full.category_income;
+                        if (categoryIncome?.name) {
+                            return `<span class="text-nowrap text-primary">${categoryIncome.name}</span>`;
                         } else {
                             return '<span class="text-nowrap text-muted">Sin categoría</span>';
                         }
@@ -218,9 +225,10 @@ class MovementsStatementManager {
                 targets: 11,
                 render: (data, type, full) => {
                     if (full.type === 'Egreso') {
-                        const categoryName = full.categoryEgress?.name;
-                        if (categoryName) {
-                            return `<span class="text-nowrap text-danger">${categoryName}</span>`;
+                        // categoryEgress es un objeto completo de la relación
+                        const categoryEgress = full.category_egress;
+                        if (categoryEgress?.name) {
+                            return `<span class="text-nowrap text-danger">${categoryEgress.name}</span>`;
                         } else {
                             return '<span class="text-nowrap text-muted">Sin categoría</span>';
                         }
@@ -378,9 +386,12 @@ class MovementsStatementManager {
 
     // Renderizado de montos
     renderAmount(item, type) {
-        return item.type === type
-            ? `<span class='text-nowrap'><strong>${CONFIG.numberFormat.format(item.amount ?? 0)}</strong></span>`
-            : `<span class='text-nowrap'> - </span>`;
+        // amount viene directamente del modelo, no de formatted_amount
+        if (item.type === type) {
+            const amount = parseFloat(item.amount || 0);
+            return `<span class='text-nowrap'><strong>${CONFIG.numberFormat.format(amount)}</strong></span>`;
+        }
+        return `<span class='text-nowrap'> - </span>`;
     }
 
     // Renderizado de método de pago con tooltip
@@ -509,11 +520,13 @@ class MovementsStatementManager {
         const totals = {};
 
         data.forEach(item => {
+            // currency es un objeto completo de la relación
             const currencyName = item.currency?.name || 'Unknown';
             if (!totals[currencyName]) {
                 totals[currencyName] = { ingresos: 0, egresos: 0 };
             }
 
+            // amount viene directamente del modelo
             if (item.type === 'Ingreso') {
                 totals[currencyName].ingresos += parseFloat(item.amount || 0);
             } else if (item.type === 'Egreso') {

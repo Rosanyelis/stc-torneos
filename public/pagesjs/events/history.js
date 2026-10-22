@@ -2,7 +2,7 @@
 
 // Configuración y constantes
 const CONFIG = {
-    numberFormat: new Intl.NumberFormat("es-MX"),
+    numberFormat: new Intl.NumberFormat("es-AR"),
     eventId: $("#idEvento").val(),
     endpoints: {
         historyJson: (id) => `/eventos/${id}/history-json`,
@@ -521,9 +521,11 @@ class HistoryManager {
                     description += ` - ${expenseText}`;
                 } else if (typeExpense == 2 && supplierId) { // Proveedores
                     const supplierText = $(CONFIG.selectors.forms.supplierId).find('option:selected').text();
-                    description += ` - ${supplierText}`;
-                    description = description.split('Pendiente');
-                    description = (description[0].split('('))[0];
+                    const accountPayableId = $('#account_payable_id').val();
+                    const supplierName = supplierText.split(' - Cuenta')[0].split('(')[0].trim();
+                    description += accountPayableId
+                        ? ` - ${supplierName} - Cuenta #${accountPayableId}`
+                        : ` - ${supplierName}`;
                 }
             }
         }

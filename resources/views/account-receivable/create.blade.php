@@ -58,7 +58,7 @@
                                         id="currency_id" name="currency_id" required>
                                             <option value="">Seleccione una moneda</option>
                                             @foreach($currencies as $currency)
-                                                <option value="{{ $currency->id }}" {{ old('currency_id') == $currency->id ? 'selected' : '' }}>
+                                                <option value="{{ $currency->id }}" {{ old('currency_id', 1) == $currency->id ? 'selected' : '' }}>
                                                     {{ $currency->name }}
                                                 </option>
                                             @endforeach

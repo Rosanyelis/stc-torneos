@@ -150,4 +150,41 @@ class AccountReceivable extends Model
         }
         return false;
     }
+
+    /**
+     * Sincroniza la moneda de la cuenta según los métodos de pago usados en movimientos.
+     */
+    public function syncCurrencyFromPayments(): bool
+    {
+        $movements = EventMovement::where('account_receivable_id', $this->id)
+            ->whereNotNull('method_payment_id')
+            ->with('methodPayment')
+            ->get();
+
+        if ($movements->isEmpty()) {
+            return false;
+        }
+
+        $currencyCounts = [];
+        foreach ($movements as $movement) {
+            if ($movement->methodPayment) {
+                $currencyId = $movement->methodPayment->currency_id;
+                $currencyCounts[$currencyId] = ($currencyCounts[$currencyId] ?? 0) + 1;
+            }
+        }
+
+        if (empty($currencyCounts)) {
+            return false;
+        }
+
+        $mostUsedCurrencyId = array_keys($currencyCounts, max($currencyCounts))[0];
+
+        if ($this->currency_id === $mostUsedCurrencyId) {
+            return false;
+        }
+
+        $this->update(['currency_id' => $mostUsedCurrencyId]);
+
+        return true;
+    }
 }

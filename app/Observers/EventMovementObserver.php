@@ -80,6 +80,11 @@ class EventMovementObserver
             });
             
             // El estado de la cuenta por cobrar se actualiza automáticamente a través del observer de AccountReceivablePayment
+
+            $accountReceivable = $eventMovement->accountReceivable;
+            if ($accountReceivable) {
+                $accountReceivable->syncCurrencyFromPayments();
+            }
             
         } catch (\Exception $e) {
             \Log::error('Error al crear pago de cuenta por cobrar desde EventMovement: ' . $e->getMessage());

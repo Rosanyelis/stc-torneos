@@ -2,7 +2,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // Constantes y configuraciones iniciales
-    const numberFormat = new Intl.NumberFormat('es-MX');
+    const numberFormat = new Intl.NumberFormat('es-AR');
     const SELECTORS = {
         datatable: '.datatables',
         payOrderModal: '#PayOrderModal',
@@ -136,7 +136,8 @@ document.addEventListener('DOMContentLoaded', () => {
             confirmButtonText: 'Sí, eliminar',
             cancelButtonText: 'Cancelar',
             customClass: {
-                confirmButton: 'btn btn-primary waves-effect waves-light'
+                confirmButton: 'btn btn-primary waves-effect waves-light',
+                cancelButton: 'btn btn-outline-secondary waves-effect'
                 },
             buttonsStyling: false
         }).then((result) => {
@@ -191,7 +192,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Hacer las funciones accesibles globalmente
-    window.showCannotEditMessage = showCannotEditMessage;
     window.showCannotDeleteMessage = showCannotDeleteMessage;
     window.deleteAccountPayable = deleteAccountPayable;
 

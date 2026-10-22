@@ -16,7 +16,7 @@
 
         <title>{{ config('app.name', 'Laravel') }} - @yield('title')</title>
 
-        <meta name="description" content="Sistema de gestion interna de clientes de Tigroup" />
+        <meta name="description" content="Sistema de gestion STC" />
 
         <!-- Favicon -->
         <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon.ico') }}" />

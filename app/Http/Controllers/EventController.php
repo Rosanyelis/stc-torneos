@@ -80,7 +80,6 @@ class EventController extends Controller
     {
         if ($request->ajax()) {
             $data = EventMovementView::where('event_id', $event);
-            logger('data: '.json_encode($data));
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     // Filtro por moneda desde el selector
@@ -124,7 +123,6 @@ class EventController extends Controller
                     }
                 })
                 ->addColumn('actions', function ($data) {
-                    logger('dataFilter: '.json_encode($data));
                     return view('events.history_actions', ['data' => $data]);
                 })
                 ->make(true);
@@ -136,11 +134,10 @@ class EventController extends Controller
      */
     public function history($event)
     {
-        $event = Event::find($event);
+        $event = Event::findOrFail($event);
 
         // Obtener clubs asignados al evento
         $clubs = $event->clubs()->orderBy('name', 'asc')->get();
-        logger($clubs);
         $suppliers = Supplier::orderBy('name', 'asc')->get();
         $expenses = Expense::with('categoryExpense')->get();
         $currencies = Currency::all();
@@ -434,6 +431,13 @@ class EventController extends Controller
             // Crear el movimiento del evento
             $movement = EventMovement::create($data);
 
+            if ($data['type'] === 'Ingreso' && !empty($data['account_receivable_id'])) {
+                $accountReceivable = AccountReceivable::find($data['account_receivable_id']);
+                if ($accountReceivable) {
+                    $accountReceivable->syncCurrencyFromPayments();
+                }
+            }
+
             // Actualizar el balance del método de pago
             if (!empty($data['method_payment_id'])) {
                 $this->updatePaymentMethodBalance($data['method_payment_id'], $data['amount'], $data['type']);
@@ -459,16 +463,14 @@ class EventController extends Controller
 
         // Convertir el monto a número
         $amount = floatval($amount);
+        $currentBalance = floatval($methodPayment->current_balance ?? 0);
 
         // Actualizar el balance según el tipo de movimiento
         if ($type === 'Ingreso') {
-            $methodPayment->current_balance += $amount;
+            $methodPayment->current_balance = $currentBalance + $amount;
         } else if ($type === 'Egreso') {
-            // Verificar si hay suficiente balance
-            if ($methodPayment->current_balance < $amount) {
-                throw new \Exception('Saldo insuficiente en el método de pago');
-            }
-            $methodPayment->current_balance -= $amount;
+            $methodPayment->assertSufficientBalanceForEgreso($amount);
+            $methodPayment->current_balance = $currentBalance - $amount;
         }
 
         $methodPayment->save();
@@ -658,12 +660,10 @@ class EventController extends Controller
                 $newType = $data['type'];
 
                 if ($newType === 'Ingreso') {
-                    $newMethodPayment->current_balance += $newAmount;
+                    $newMethodPayment->current_balance = floatval($newMethodPayment->current_balance ?? 0) + $newAmount;
                 } elseif ($newType === 'Egreso') {
-                    if ($newMethodPayment->current_balance < $newAmount) {
-                        throw new \Exception('Saldo insuficiente en el método de pago');
-                    }
-                    $newMethodPayment->current_balance -= $newAmount;
+                    $newMethodPayment->assertSufficientBalanceForEgreso($newAmount);
+                    $newMethodPayment->current_balance = floatval($newMethodPayment->current_balance ?? 0) - $newAmount;
                 }
                 $newMethodPayment->save();
             }
