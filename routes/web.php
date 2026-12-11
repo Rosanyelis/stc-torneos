@@ -306,6 +306,10 @@ Route::get('/reportes/estado-movimientos/excel', [ReportController::class, 'move
     Route::get('/reportes/estado-cuentas', [ReportController::class, 'accountsStatement'])->name('report.accountsStatement');
     # Estado de movimientos general
     Route::get('/reportes/estado-movimientos', [ReportController::class, 'movementsStatement'])->name('report.movementsStatement');
+    # Reporte de clubs por evento y hospedaje
+    Route::get('/reportes/clubs-hospedaje', [ReportController::class, 'clubAccommodationStatement'])->name('report.clubAccommodationStatement');
+    Route::get('/reportes/clubs-hospedaje/excel', [ReportController::class, 'clubAccommodationStatementExcel'])->name('report.clubAccommodationStatementExcel');
+    Route::get('/reportes/clubs-hospedaje/clubs-por-evento/{eventId?}', [ReportController::class, 'clubsByEventForReport'])->name('report.clubsByEvent');
 Route::get('/metodos-pago/list', [MethodPaymentController::class, 'list'])->name('method-payment.list');
 
 });

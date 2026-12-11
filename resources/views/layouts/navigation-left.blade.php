@@ -332,7 +332,8 @@
                         Route::currentRouteName() == 'report.index' ||
                         Route::currentRouteName() == 'report.eventCurrencyStatement' ||
                         Route::currentRouteName() == 'report.generalStatement' ||
-                        Route::currentRouteName() == 'report.movementsStatement') active open @endif
+                        Route::currentRouteName() == 'report.movementsStatement' ||
+                        Route::currentRouteName() == 'report.clubAccommodationStatement') active open @endif
                     ">
                     <a href="javascript:void(0);" class="menu-link menu-toggle">
                         <i class="menu-icon tf-icons ri-file-pdf-2-fill"></i>
@@ -375,6 +376,12 @@
                             @if (Route::currentRouteName() == 'report.movementsStatement') active @endif">
                             <a href="{{ route('report.movementsStatement') }}" class="menu-link">
                                 <div data-i18n="Resultado Cuentas">Resultado Cuentas</div>
+                            </a>
+                        </li>
+                        <li class="menu-item
+                            @if (Route::currentRouteName() == 'report.clubAccommodationStatement') active @endif">
+                            <a href="{{ route('report.clubAccommodationStatement') }}" class="menu-link">
+                                <div data-i18n="Clubs y Hospedaje">Clubs y Hospedaje</div>
                             </a>
                         </li>
 

@@ -15,6 +15,9 @@ use App\Models\AccountReceivable;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use App\Exports\EventCurrencyStatementExport;
+use App\Exports\ClubAccommodationExport;
+use App\Services\ClubAccommodationReportService;
+use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
@@ -830,5 +833,77 @@ class ReportController extends Controller
     public function movementsStatementExcel(Request $request)
     {
         return \Excel::download(new \App\Exports\MovementsStatementExport($request), 'estado-general-movimientos.xlsx');
+    }
+
+    /**
+     * Reporte de clubes por evento, hospedaje, hotel, jugadores y profesores.
+     */
+    public function clubAccommodationStatement(Request $request, ClubAccommodationReportService $service)
+    {
+        if ($request->ajax()) {
+            $filters = [
+                'event_id' => $request->get('event_id'),
+                'club_ids' => $request->get('club_ids', $request->get('club_id', [])),
+                'has_accommodation' => $request->get('has_accommodation'),
+                'search' => $request->input('search.value'),
+            ];
+
+            $rows = $service->getRows($filters);
+            $summary = $service->summarizeRows($rows);
+
+            return DataTables::of($rows)
+                ->with(['summary' => $summary])
+                ->make(true);
+        }
+
+        $events = Event::orderBy('year', 'desc')->orderBy('name', 'asc')->get();
+        $selectedEventId = $request->filled('event_id') ? (int) $request->get('event_id') : null;
+        $clubs = $service->getClubsForFilter($selectedEventId);
+
+        return view('reports.club-accommodation', compact('events', 'clubs'));
+    }
+
+    /**
+     * Exportar a Excel el reporte de clubes por evento y hospedaje.
+     */
+    public function clubAccommodationStatementExcel(Request $request, ClubAccommodationReportService $service)
+    {
+        $request->validate([
+            'event_id' => 'nullable|integer|exists:events,id',
+            'club_id' => 'nullable|integer|exists:clubs,id',
+            'club_ids' => 'nullable|array',
+            'club_ids.*' => 'integer|exists:clubs,id',
+            'has_accommodation' => 'nullable|in:0,1',
+        ]);
+
+        $filters = [
+            'event_id' => $request->get('event_id'),
+            'club_ids' => $request->get('club_ids', $request->get('club_id', [])),
+            'has_accommodation' => $request->get('has_accommodation'),
+        ];
+
+        $eventSlug = 'todos-eventos';
+        if ($request->filled('event_id')) {
+            $event = Event::find($request->get('event_id'));
+            if ($event) {
+                $eventSlug = Str::slug($service->formatEventLabel($event->name, $event->year));
+            }
+        }
+
+        $filename = 'reporte-clubs-hospedaje-' . $eventSlug . '-' . date('Y-m-d') . '.xlsx';
+
+        return \Excel::download(new ClubAccommodationExport($filters, $service), $filename);
+    }
+
+    /**
+     * Devuelve los clubes disponibles con cuentas por cobrar para el filtro del reporte.
+     */
+    public function clubsByEventForReport(ClubAccommodationReportService $service, $eventId = null)
+    {
+        $parsedEventId = ($eventId !== null && $eventId !== '' && is_numeric($eventId))
+            ? (int) $eventId
+            : null;
+
+        return response()->json($service->getClubsForFilter($parsedEventId));
     }
 }
